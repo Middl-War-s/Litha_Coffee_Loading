@@ -1,5 +1,5 @@
 import { memo, useId, type ReactNode } from 'react';
-import { GLASS as G, clamp, innerHalfWidth, lerp, outerHalfWidth, smooth, surfaceY } from '../types';
+import { CUP as G, CUP_PLACEMENT as P, clamp01, cupSurfaceY, innerHalfWidth, lerp, outerHalfWidth, smooth } from '../types';
 
 /** Visual theme of the loader card – the glass outline must stay visible on both. */
 export type CoffeeCupTheme = 'forest' | 'cream';
@@ -10,7 +10,7 @@ function useSvgId() {
 }
 
 /** Clamp to 0..1 and turn NaN / undefined into 0. */
-const unit = (v: number | null | undefined) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v) : 0);
+const unit = (v: number | null | undefined) => (typeof v === 'number' && Number.isFinite(v) ? clamp01(v) : 0);
 
 /* ═════════════ Glass ═════════════ */
 export interface GlassProps {
@@ -285,7 +285,7 @@ export function CoffeeLiquid({ fill: rawFill, t, flow: rawFlow, still = false, o
   if (fill <= 0.001) return null;
 
   const cx = G.cx;
-  const sY = surfaceY(fill);
+  const sY = cupSurfaceY(fill);
   const hw = innerHalfWidth(sY) + 1;
   const ry = lerp(2.6, 4.8, smooth(0, 0.4, fill)); // perspective of the surface ellipse
   const agitation = still ? 0 : 0.35 + flow * 1.1;
@@ -481,16 +481,18 @@ export interface CoffeeCupProps {
   flow?: number;
   /** 0..1 steam. */
   steam?: number;
+  /** Horizontal slide in scene units (the glass arriving / leaving). */
   offsetX?: number;
   opacity?: number;
   still?: boolean;
   /** 'forest' (default) or 'cream' – keeps the glass readable on the card background. */
   theme?: CoffeeCupTheme;
-  /** Extra content drawn inside the glass (e.g. the end of the stream). */
+  /** Extra content drawn inside the glass, in scene units (e.g. the end of the stream). */
   children?: ReactNode;
 }
 
 /**
+ * Drawn in scene units (`VIEW`): the cup stands on the drip tray under the spout.
  * The glass IS the progress bar: `fill` is the progress (0..1), never more.
  * Purely decorative – the parent provides role="progressbar" / aria-valuenow.
  */
@@ -498,12 +500,16 @@ export function CoffeeCup({ fill: rawFill, t, flow = 0, steam: rawSteam = 0, off
   const fill = unit(rawFill);
   const steam = unit(rawSteam);
   return (
-    <g aria-hidden="true">
-      <Glass offsetX={offsetX} opacity={opacity} tint={Math.min(1, fill * 4)} theme={theme}>
-        <CoffeeLiquid fill={fill} t={t} flow={flow} still={still} />
-        {children}
-      </Glass>
-      <Steam intensity={still ? steam * 0.6 : steam} offsetX={offsetX} />
+    <g aria-hidden="true" transform={`translate(${offsetX} 0)`}>
+      {/* the cup is drawn in CUP units, then placed on the drip tray */}
+      <g transform={`translate(${P.x} ${P.y}) scale(${P.scale})`}>
+        <Glass opacity={opacity} tint={Math.min(1, fill * 4)} theme={theme}>
+          <CoffeeLiquid fill={fill} t={t} flow={flow} still={still} />
+          {/* children are in scene units: undo the placement */}
+          <g transform={`scale(${1 / P.scale}) translate(${-P.x} ${-P.y})`}>{children}</g>
+        </Glass>
+        <Steam intensity={still ? steam * 0.6 : steam} />
+      </g>
     </g>
   );
 }

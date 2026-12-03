@@ -1,9 +1,11 @@
 {
   "name": "litha-coffee-loading",
   "private": true,
-  "workspaces": ["packages/*", "apps/*"],
+  "version": "1.0.0",
+  "description": "Nuit de l'Info 2026 – Litha Espresso premium coffee loading experience",
+  "workspaces": ["packages/*"],
   "scripts": {
-    "build": "npm run build -w @litha/coffee-loader",
-    "typecheck": "npm run typecheck -w @litha/coffee-loader"
+    "build": "npm run build --workspace @litha/coffee-loader",
+    "typecheck": "npm run typecheck --workspace @litha/coffee-loader"
   }
 }
