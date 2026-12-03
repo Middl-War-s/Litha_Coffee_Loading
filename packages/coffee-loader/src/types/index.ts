@@ -155,21 +155,55 @@ export const SPOUT = {
   outletY: 404,
 } as const;
 
-/** The espresso glass, standing on the drip tray under the spout. */
+/**
+ * The glass tea/coffee cup with handle, drawn in its own local units (designed in a 200×300 box).
+ * The bowl is wide at the rim, slightly convex, and sits on a short thick glass foot.
+ * `CoffeeCup` draws it with these numbers, then `CUP_PLACEMENT` puts it on the drip tray.
+ */
+export const CUP = {
+  cx: 100,
+  rimY: 158,
+  /** Where the bowl meets the foot. */
+  footTopY: 240,
+  bottomY: 250,
+  outerTopHalf: 50,
+  outerBottomHalf: 31,
+  footHalf: 32,
+  innerTopY: 160,
+  innerBottomY: 234,
+  innerTopHalf: 47,
+  innerBottomHalf: 26,
+  /** Highest coffee level when full (a little below the rim). */
+  fillTopY: 170,
+  /** Vertical radius of the rim ellipse (perspective). */
+  rimRy: 5,
+} as const;
+
+/** How the cup sits in the scene: scaled, centred under the spout, foot on the tray grill. */
+export const CUP_PLACEMENT = {
+  scale: 1.3,
+  x: 270 - CUP.cx * 1.3,
+  y: TRAY_Y - 6 - CUP.bottomY * 1.3,
+} as const;
+
+/** Cup local Y → scene Y. */
+const cupToSceneY = (y: number) => CUP_PLACEMENT.y + y * CUP_PLACEMENT.scale;
+
+/** The cup in scene units, standing on the drip tray under the spout (derived from `CUP`). */
 export const GLASS = {
   /** Horizontal centre (the stream converges here). */
   cx: 270,
-  /** Rim (top of the glass). */
-  rimY: 452,
+  /** Rim (top of the cup). */
+  rimY: cupToSceneY(CUP.rimY),
   /** Outside bottom, resting on the tray grill. */
   bottomY: TRAY_Y - 6,
   /** Inside bottom: where the coffee starts (thick glass base). */
-  innerBottomY: TRAY_Y - 18,
+  innerBottomY: cupToSceneY(CUP.innerBottomY),
   /** Highest coffee level when full (a little below the rim). */
-  fillTopY: 472,
-  /** Half-width at the rim and at the base (the glass is slightly tapered). */
-  rimHalfW: 44,
-  baseHalfW: 36,
+  fillTopY: cupToSceneY(CUP.fillTopY),
+  /** Half-width at the rim and at the foot. */
+  rimHalfW: CUP.outerTopHalf * CUP_PLACEMENT.scale,
+  baseHalfW: CUP.footHalf * CUP_PLACEMENT.scale,
 } as const;
 
 /* ─────────────── Math helpers ─────────────── */
@@ -188,3 +222,26 @@ export const smooth = (edge0: number, edge1: number, x: number) => {
 
 /** Y of the coffee surface for a fill level 0..1. */
 export const surfaceY = (fill: number) => lerp(GLASS.innerBottomY, GLASS.fillTopY, clamp01(fill));
+
+/* ─────────────── Cup helpers (CUP local units) ─────────────── */
+
+/** Y of the coffee surface inside the cup, in CUP units (matches `surfaceY` once placed). */
+export const cupSurfaceY = (fill: number) => lerp(CUP.innerBottomY, CUP.fillTopY, clamp01(fill));
+
+/** Wall profile: 0 at the bottom → 1 at the rim, slightly convex like a glass tea cup. */
+export function wallProfile(k: number) {
+  const c = clamp01(k);
+  return c + 0.45 * c * (1 - c);
+}
+
+/** Outer half-width of the bowl at height y (rim → top of the foot), CUP units. */
+export function outerHalfWidth(y: number) {
+  const k = (CUP.footTopY - y) / (CUP.footTopY - CUP.rimY);
+  return lerp(CUP.outerBottomHalf, CUP.outerTopHalf, wallProfile(k));
+}
+
+/** Inner half-width of the cup at height y (same convex profile as the outside), CUP units. */
+export function innerHalfWidth(y: number) {
+  const k = (CUP.innerBottomY - y) / (CUP.innerBottomY - CUP.innerTopY);
+  return lerp(CUP.innerBottomHalf, CUP.innerTopHalf, wallProfile(k));
+}
