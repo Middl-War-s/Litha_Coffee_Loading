@@ -1,5 +1,5 @@
 import { memo, useId, type ReactNode } from 'react';
-import { GLASS as G, clamp, innerHalfWidth, lerp, smooth, surfaceY } from '../types';
+import { GLASS as G, clamp, innerHalfWidth, lerp, outerHalfWidth, smooth, surfaceY } from '../types';
 
 /** Visual theme of the loader card – the glass outline must stay visible on both. */
 export type CoffeeCupTheme = 'forest' | 'cream';
@@ -25,35 +25,107 @@ export interface GlassProps {
   children?: ReactNode;
 }
 
+const f2 = (n: number) => n.toFixed(2);
+
+/** Samples (y, halfWidth) pairs of a wall profile from y0 to y1. */
+function profilePoints(y0: number, y1: number, half: (y: number) => number, n = 18) {
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const y = lerp(y0, y1, i / n);
+    return [y, half(y)] as const;
+  });
+}
+
+/** Right side of a profile going down, then the left side coming back up (for closed shapes). */
+function sides(cx: number, pts: ReadonlyArray<readonly [number, number]>) {
+  const right = pts.map(([y, h]) => `L${f2(cx + h)},${f2(y)}`).join(' ');
+  const left = [...pts].reverse().map(([y, h]) => `L${f2(cx - h)},${f2(y)}`).join(' ');
+  return { right, left };
+}
+
 /** Path of the inner cavity – exported so the liquid can be clipped to the glass shape. */
 export function glassCavityPath(cx = G.cx) {
-  const r = 5;
+  const r = 6;
+  const b = G.innerBottomY;
+  const ib = G.innerBottomHalf;
+  const { right, left } = sides(cx, profilePoints(G.innerTopY, b - r, innerHalfWidth));
   return [
     `M${cx - G.innerTopHalf},${G.innerTopY}`,
-    `L${cx + G.innerTopHalf},${G.innerTopY}`,
-    `L${cx + G.innerBottomHalf + 0.4},${G.innerBottomY - r}`,
-    `Q${cx + G.innerBottomHalf},${G.innerBottomY} ${cx + G.innerBottomHalf - r},${G.innerBottomY}`,
-    `L${cx - G.innerBottomHalf + r},${G.innerBottomY}`,
-    `Q${cx - G.innerBottomHalf},${G.innerBottomY} ${cx - G.innerBottomHalf - 0.4},${G.innerBottomY - r}`,
+    right,
+    `Q${cx + ib},${b} ${cx + ib - r},${b}`,
+    `L${cx - ib + r},${b}`,
+    `Q${cx - ib},${b} ${f2(cx - innerHalfWidth(b - r))},${b - r}`,
+    left,
     'Z',
   ].join(' ');
 }
 
+/** Bowl + short foot with a slight waist and a perspective (elliptical) bottom. */
 function outerPath(cx: number) {
+  const { right, left } = sides(cx, profilePoints(G.rimY, G.footTopY, outerHalfWidth));
+  const ft = G.footTopY;
+  const b = G.bottomY;
+  const fw = G.footHalf;
+  const w = G.outerBottomHalf - 1.5; // waist
   return [
     `M${cx - G.outerTopHalf},${G.rimY}`,
-    `L${cx + G.outerTopHalf},${G.rimY}`,
-    `L${cx + G.outerBottomHalf},${G.bottomY - 6}`,
-    `Q${cx + G.outerBottomHalf},${G.bottomY} ${cx + G.outerBottomHalf - 6},${G.bottomY}`,
-    `L${cx - G.outerBottomHalf + 6},${G.bottomY}`,
-    `Q${cx - G.outerBottomHalf},${G.bottomY} ${cx - G.outerBottomHalf},${G.bottomY - 6}`,
+    right,
+    `Q${cx + w},${ft + 4} ${cx + fw},${b - 3}`,
+    `A${fw},3 0 0 1 ${cx - fw},${b - 3}`,
+    `Q${cx - w},${ft + 4} ${cx - G.outerBottomHalf},${ft}`,
+    left,
     'Z',
+  ].join(' ');
+}
+
+/** Thick glass floor between the cavity and the bottom of the foot. */
+function basePath(cx: number) {
+  const iw = G.innerBottomHalf + 1;
+  const ft = G.footTopY;
+  const b = G.bottomY - 1;
+  const fw = G.footHalf - 1;
+  const w = G.outerBottomHalf - 2.5;
+  return [
+    `M${cx - iw},${G.innerBottomY - 1}`,
+    `A${iw},3.5 0 0 0 ${cx + iw},${G.innerBottomY - 1}`,
+    `L${cx + G.outerBottomHalf - 1},${ft}`,
+    `Q${cx + w},${ft + 4} ${cx + fw},${b - 2}`,
+    `A${fw},2.6 0 0 1 ${cx - fw},${b - 2}`,
+    `Q${cx - w},${ft + 4} ${cx - G.outerBottomHalf + 1},${ft}`,
+    'Z',
+  ].join(' ');
+}
+
+/** The two inner wall edges (thickness of the glass), as open lines. */
+function innerWallLines(cx: number) {
+  const pts = profilePoints(G.innerTopY + 2, G.innerBottomY - 4, innerHalfWidth, 12);
+  const line = (sign: number) => pts.map(([y, h], i) => `${i === 0 ? 'M' : 'L'}${f2(cx + sign * h)},${f2(y)}`).join(' ');
+  return `${line(-1)} ${line(1)}`;
+}
+
+/** Vertical reflection band that follows the curved wall (u = fraction of the half-width, -1..1). */
+function stripePath(cx: number, u0: number, u1: number, y0: number, y1: number) {
+  const pts = profilePoints(y0, y1, outerHalfWidth, 10);
+  const a = pts.map(([y, h], i) => `${i === 0 ? 'M' : 'L'}${f2(cx + u0 * h)},${f2(y)}`).join(' ');
+  const c = [...pts].reverse().map(([y, h]) => `L${f2(cx + u1 * h)},${f2(y)}`).join(' ');
+  return `${a} ${c} Z`;
+}
+
+/** C-shaped glass handle on the right side of the cup. */
+function handlePath(cx: number) {
+  const y1 = G.rimY + 14;
+  const y2 = G.footTopY - 18;
+  const x1 = cx + outerHalfWidth(y1) - 1.5;
+  const x2 = cx + outerHalfWidth(y2) - 1.5;
+  return [
+    `M${f2(x1)},${y1}`,
+    `C${f2(x1 + 16)},${y1 - 8} ${f2(x1 + 33)},${y1 - 2} ${f2(x1 + 32)},${y1 + 17}`,
+    `C${f2(x1 + 31)},${y1 + 33} ${f2(x2 + 20)},${y2 - 8} ${f2(x2)},${y2}`,
   ].join(' ');
 }
 
 /**
- * Transparent tumbler espresso glass (independent SVG layer).
- * Back wall → children (coffee) → front wall with reflections & rim.
+ * Transparent glass tea/coffee cup with a handle (independent SVG layer).
+ * Handle → back wall → children (coffee) → thick base → front wall with reflections & rim.
  */
 export const Glass = memo(function Glass({ offsetX = 0, opacity = 1, tint = 0, theme = 'forest', children }: GlassProps) {
   const id = useSvgId();
@@ -64,24 +136,29 @@ export const Glass = memo(function Glass({ offsetX = 0, opacity = 1, tint = 0, t
   const cx = G.cx;
   const L = cx - G.outerTopHalf;
   const R = cx + G.outerTopHalf;
+  const ry = G.rimRy;
+  const outer = outerPath(cx);
+  const base = basePath(cx);
+  const handle = handlePath(cx);
+  const top = G.rimY + 9;
+  const low = G.footTopY - 8;
 
   return (
     <g transform={`translate(${offsetX} 0)`} opacity={opacity}>
       <defs>
         <linearGradient id={u('wall')} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.38" />
-          <stop offset="0.07" stopColor="#fff" stopOpacity="0.1" />
-          <stop offset="0.2" stopColor="#fff" stopOpacity="0.03" />
-          <stop offset="0.66" stopColor="#fff" stopOpacity="0.02" />
-          <stop offset="0.74" stopColor="#fff" stopOpacity="0.16" />
-          <stop offset="0.8" stopColor="#fff" stopOpacity="0.03" />
-          <stop offset="0.93" stopColor="#fff" stopOpacity="0.12" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0.4" />
+          <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
+          <stop offset="0.06" stopColor="#fff" stopOpacity="0.18" />
+          <stop offset="0.2" stopColor="#fff" stopOpacity="0.04" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.01" />
+          <stop offset="0.72" stopColor="#fff" stopOpacity="0.05" />
+          <stop offset="0.9" stopColor="#fff" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.5" />
         </linearGradient>
         <linearGradient id={u('base')} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.18" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.06" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0.3" />
+          <stop offset="0" stopColor="#fff" stopOpacity="0.1" />
+          <stop offset="0.45" stopColor="#fff" stopOpacity="0.05" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.35" />
         </linearGradient>
         <linearGradient id={u('baseTint')} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#6a3312" stopOpacity="0.85" />
@@ -95,43 +172,80 @@ export const Glass = memo(function Glass({ offsetX = 0, opacity = 1, tint = 0, t
           <stop offset="0" stopColor="#d48a45" stopOpacity="0.55" />
           <stop offset="1" stopColor="#d48a45" stopOpacity="0" />
         </radialGradient>
+        {/* solid glass tube: only the two edges of the handle stroke */}
+        <mask id={u('handleEdges')} maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="300">
+          <path d={handle} stroke="#fff" strokeWidth={9} fill="none" />
+          <path d={handle} stroke="#000" strokeWidth={5.6} fill="none" />
+        </mask>
       </defs>
 
       {/* contact shadow (ambient occlusion) */}
-      <ellipse cx={cx} cy={G.bottomY + 1} rx={G.outerBottomHalf + 10} ry={5} fill={`url(#${u('contact')})`} />
+      <ellipse cx={cx + 6} cy={G.bottomY + 1} rx={G.footHalf + 14} ry={5} fill={`url(#${u('contact')})`} />
       {/* warm caustic cast through the coffee onto the tray */}
-      <ellipse cx={cx + 14} cy={G.bottomY + 2} rx={34 * tint} ry={4 * tint} fill={`url(#${u('caustic')})`} opacity={tint} />
+      <ellipse cx={cx + 16} cy={G.bottomY + 2} rx={38 * tint} ry={4 * tint} fill={`url(#${u('caustic')})`} opacity={tint} />
 
-      {/* back wall */}
-      <path d={outerPath(cx)} fill={ink} fillOpacity={theme === 'cream' ? 0.04 : 0.05} />
-      <path d={`M${L + 1},${G.rimY} A${G.outerTopHalf - 1},5 0 0 1 ${R - 1},${G.rimY}`} fill="none" stroke={ink} strokeOpacity={0.28 * edge} strokeWidth={1} />
+      {/* handle */}
+      <path d={handle} stroke={ink} strokeOpacity={theme === 'cream' ? 0.1 : 0.2} strokeWidth={9} fill="none" />
+      <path d={handle} stroke={ink} strokeOpacity={0.7 * edge} strokeWidth={9} fill="none" mask={`url(#${u('handleEdges')})`} />
+      <path d={handle} stroke="#fff" strokeOpacity={0.4} strokeWidth={2.2} strokeLinecap="round" fill="none" pathLength={100} strokeDasharray="0 8 52 100" />
+
+      {/* back wall + back rim */}
+      <path d={outer} fill={ink} fillOpacity={theme === 'cream' ? 0.04 : 0.05} />
+      <path d={`M${L + 1},${G.rimY} A${G.outerTopHalf - 1},${ry} 0 0 1 ${R - 1},${G.rimY}`} fill="none" stroke={ink} strokeOpacity={0.55 * edge} strokeWidth={1.2} />
+      <path d={`M${L + 3},${G.rimY + 0.6} A${G.outerTopHalf - 3},${ry - 0.6} 0 0 1 ${R - 3},${G.rimY + 0.6}`} fill="none" stroke={ink} strokeOpacity={0.25 * edge} strokeWidth={0.8} />
 
       {/* inside: coffee, stream end, bubbles */}
       {children}
 
-      {/* thick base */}
+      {/* thick base with the concentric reflections of the glass floor */}
+      <path d={base} fill={`url(#${u('base')})`} />
+      <path d={base} fill={`url(#${u('baseTint')})`} opacity={tint * 0.55} />
+      {[22, 14, 7].map((rx, i) => (
+        <ellipse key={rx} cx={cx} cy={G.innerBottomY + 1 + i * 0.4} rx={rx} ry={rx * 0.14} fill="none" stroke="#fff" strokeOpacity={0.35 - i * 0.07} strokeWidth={0.8} />
+      ))}
       <path
-        d={`M${cx - G.innerBottomHalf - 2},${G.innerBottomY + 1} L${cx + G.innerBottomHalf + 2},${G.innerBottomY + 1} L${cx + G.outerBottomHalf - 1},${G.bottomY - 4} Q${cx + G.outerBottomHalf - 2},${G.bottomY - 1} ${cx + G.outerBottomHalf - 7},${G.bottomY - 1} L${cx - G.outerBottomHalf + 7},${G.bottomY - 1} Q${cx - G.outerBottomHalf + 2},${G.bottomY - 1} ${cx - G.outerBottomHalf + 1},${G.bottomY - 4} Z`}
-        fill={`url(#${u('base')})`}
+        d={`M${cx - G.footHalf + 3},${G.footTopY + 4} A${G.footHalf - 3},2.5 0 0 0 ${cx + G.footHalf - 3},${G.footTopY + 4}`}
+        fill="none"
+        stroke="#fff"
+        strokeOpacity={0.28}
+        strokeWidth={0.8}
       />
       <path
-        d={`M${cx - G.innerBottomHalf},${G.innerBottomY + 2} L${cx + G.innerBottomHalf},${G.innerBottomY + 2} L${cx + G.outerBottomHalf - 4},${G.bottomY - 3} L${cx - G.outerBottomHalf + 4},${G.bottomY - 3} Z`}
-        fill={`url(#${u('baseTint')})`}
-        opacity={tint * 0.55}
+        d={`M${cx - G.footHalf + 1.5},${G.bottomY - 3} Q${cx},${G.bottomY + 2} ${cx + G.footHalf - 1.5},${G.bottomY - 3}`}
+        fill="none"
+        stroke="#fff"
+        strokeOpacity={0.4}
+        strokeWidth={1}
       />
 
-      {/* front wall reflections */}
-      <path d={outerPath(cx)} fill={`url(#${u('wall')})`} />
-      {/* tall soft window reflection */}
-      <path d={`M${cx + 20},${G.rimY + 8} L${cx + 29},${G.rimY + 8} L${cx + 24},${G.bottomY - 10} L${cx + 16},${G.bottomY - 10} Z`} fill="#fff" opacity={0.1} />
-      {/* crisp specular on the left */}
-      <path d={`M${L + 5},${G.rimY + 10} L${L + 8},${G.rimY + 10} L${cx - G.outerBottomHalf + 7},${G.bottomY - 14} L${cx - G.outerBottomHalf + 5},${G.bottomY - 14} Z`} fill="#fff" opacity={0.55} />
+      {/* front wall reflections (bands follow the curved wall) */}
+      <path d={outer} fill={`url(#${u('wall')})`} />
+      <path d={stripePath(cx, -0.66, -0.4, top, low)} fill="#fff" opacity={0.12} />
+      <path d={stripePath(cx, -0.3, -0.22, top + 4, low - 4)} fill="#fff" opacity={0.07} />
+      <path d={stripePath(cx, 0.3, 0.52, top, low)} fill="#fff" opacity={0.12} />
+      {/* glass thickness: inner wall edges */}
+      <path d={innerWallLines(cx)} fill="none" stroke={ink} strokeOpacity={0.2 * edge} strokeWidth={0.8} />
+      <path d={stripePath(cx, -0.9, -0.84, top + 2, low - 4)} fill="#fff" opacity={0.55} />
+      <path d={stripePath(cx, 0.82, 0.87, top + 6, low - 8)} fill="#fff" opacity={0.3} />
       {/* outline */}
-      <path d={outerPath(cx)} fill="none" stroke={ink} strokeOpacity={0.4 * edge} strokeWidth={0.9} />
-      {/* front rim */}
-      <path d={`M${L},${G.rimY} A${G.outerTopHalf},5 0 0 0 ${R},${G.rimY}`} fill="none" stroke={ink} strokeOpacity={0.7 * edge} strokeWidth={1.4} />
-      <path d={`M${L + 3},${G.rimY + 0.5} A${G.outerTopHalf - 3},4 0 0 0 ${R - 3},${G.rimY + 0.5}`} fill="none" stroke={ink} strokeOpacity={0.18 * edge} strokeWidth={1} />
-      <ellipse cx={cx - 30} cy={G.rimY + 3.2} rx={6} ry={1} fill="#fff" opacity={0.85} />
+      <path d={outer} fill="none" stroke={ink} strokeOpacity={0.42 * edge} strokeWidth={0.9} />
+      {/* thick rim: glass ring between outer and inner lip */}
+      <path
+        d={`M${L},${G.rimY} A${G.outerTopHalf},${ry} 0 1 0 ${R},${G.rimY} A${G.outerTopHalf},${ry} 0 1 0 ${L},${G.rimY} Z M${L + 3},${G.rimY + 0.6} A${G.outerTopHalf - 3},${ry - 0.6} 0 1 0 ${R - 3},${G.rimY + 0.6} A${G.outerTopHalf - 3},${ry - 0.6} 0 1 0 ${L + 3},${G.rimY + 0.6} Z`}
+        fill={ink}
+        fillOpacity={0.12 * edge}
+        fillRule="evenodd"
+      />
+      {/* thick front rim: outer + inner lip */}
+      <path d={`M${L},${G.rimY} A${G.outerTopHalf},${ry} 0 0 0 ${R},${G.rimY}`} fill="none" stroke={ink} strokeOpacity={0.75 * edge} strokeWidth={1.4} />
+      <path
+        d={`M${L + 3},${G.rimY + 0.6} A${G.outerTopHalf - 3},${ry - 0.6} 0 0 0 ${R - 3},${G.rimY + 0.6}`}
+        fill="none"
+        stroke={ink}
+        strokeOpacity={0.3 * edge}
+        strokeWidth={1}
+      />
+      <ellipse cx={cx - 34} cy={G.rimY + 3.4} rx={7} ry={1} fill="#fff" opacity={0.85} />
     </g>
   );
 });
@@ -173,7 +287,7 @@ export function CoffeeLiquid({ fill: rawFill, t, flow: rawFlow, still = false, o
   const cx = G.cx;
   const sY = surfaceY(fill);
   const hw = innerHalfWidth(sY) + 1;
-  const ry = lerp(2.2, 4.2, smooth(0, 0.4, fill)); // perspective of the surface ellipse
+  const ry = lerp(2.6, 4.8, smooth(0, 0.4, fill)); // perspective of the surface ellipse
   const agitation = still ? 0 : 0.35 + flow * 1.1;
 
   // crema thickness grows during the extraction
