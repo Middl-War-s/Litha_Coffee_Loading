@@ -1,0 +1,9 @@
+{
+  "name": "litha-coffee-loading",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build": "npm run build -w @litha/coffee-loader",
+    "typecheck": "npm run typecheck -w @litha/coffee-loader"
+  }
+}
