@@ -1,19 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
-  CoffeeLoaderState,
+  CoffeeAnimationState,
+  CoffeeLoaderController,
   LoaderMessages,
+  LoaderState,
   LoaderStatus,
   Locale,
   ScreenMode,
+  UseCoffeeAnimationOptions,
   UseCoffeeLoaderOptions,
 } from '../types';
 
 /* ═══════════════════════════════════════════════════════════════
-   useCoffeeLoader — the hook DECIDES.
-   It turns what the host app says (progress, status) into what the
-   scene draws (coffee level, stream, steam, machine display, texts),
-   and calls onComplete / onError at the right moment.
-   It never runs or cancels the app's real work (rule 8).
+   hooks/useCoffeeLoader.ts — the reusable loading logic.
+
+   1. useCoffeeLoader()   PUBLIC. Manages the loading itself:
+                          loading state, progress, success, error,
+                          cancellation and the end callbacks.
+                          Actions: start / setProgress / succeed /
+                          fail / cancel / close / reset / track.
+   2. loaderReducer()     the pure rules behind it (shared with the
+                          vanilla JS API, unit-testable).
+   3. useCoffeeAnimation() INTERNAL. Turns that state into what the
+                          scene draws (coffee level, stream, steam,
+                          machine display, texts) frame by frame.
+
+   It never runs or cancels the app's real work (rule 8): the app
+   does its work and reports it through the actions.
    ═══════════════════════════════════════════════════════════════ */
 
 /* ─────────────── Texts ─────────────── */
@@ -60,6 +73,192 @@ export function resolveStatus(status: LoaderStatus | undefined, progress: number
   if (status && status !== 'loading') return status;
   if (autoSuccess && progress === 100) return 'success';
   return 'loading';
+}
+
+
+/* ─────────────── Loading state machine (pure) ─────────────── */
+
+/**
+ *   idle ──start──▶ loading ──succeed / progress 100 + autoSuccess──▶ success
+ *                     │  ──fail──▶ error   ──start (retry)──▶ loading
+ *                     └─ ──cancel──▶ cancelled
+ *   close: hides the window (a loading that is closed goes back to idle).
+ * succeed / fail / cancel / setProgress only act while `loading`: a late result
+ * arriving after a cancel or a close is ignored.
+ */
+export type LoaderAction =
+  | { type: 'start'; progress?: number | null; message?: string }
+  | { type: 'progress'; progress: number | null; autoSuccess?: boolean }
+  | { type: 'message'; message?: string }
+  | { type: 'succeed' }
+  | { type: 'fail'; error?: unknown }
+  | { type: 'cancel' }
+  | { type: 'close' }
+  | { type: 'reset' };
+
+export const initialLoaderState: LoaderState = { phase: 'idle', open: false, progress: null };
+
+/** Returns the next state, or the SAME object when the action does not apply. */
+export function loaderReducer(state: LoaderState, action: LoaderAction): LoaderState {
+  const loading = state.phase === 'loading';
+  switch (action.type) {
+    case 'start':
+      return { phase: 'loading', open: true, progress: normalizeProgress(action.progress), message: action.message };
+    case 'progress': {
+      if (!loading) return state;
+      const progress = normalizeProgress(action.progress);
+      if (progress === state.progress) return state;
+      const phase = action.autoSuccess && progress === 100 ? 'success' : 'loading';
+      return { ...state, progress, phase };
+    }
+    case 'message':
+      return action.message === state.message ? state : { ...state, message: action.message };
+    case 'succeed':
+      // A determinate load ends at 100 %; an indeterminate one stays indeterminate (no fake number).
+      return loading ? { ...state, phase: 'success', progress: state.progress === null ? null : 100 } : state;
+    case 'fail':
+      return loading ? { ...state, phase: 'error', error: action.error } : state;
+    case 'cancel':
+      return loading ? { ...state, phase: 'cancelled' } : state;
+    case 'close':
+      if (!state.open) return state;
+      return { ...state, open: false, phase: loading ? 'idle' : state.phase };
+    case 'reset':
+      return state === initialLoaderState ? state : initialLoaderState;
+  }
+}
+
+/* ─────────────── useCoffeeLoader — the public hook ─────────────── */
+
+/**
+ * Manages a loading from a React component.
+ *
+ * ```tsx
+ * const loader = useCoffeeLoader({ onComplete: () => console.log('ready') });
+ * // loader.start({ progress: 0 }); loader.setProgress(40); loader.succeed();
+ * return <CoffeeModal {...loader.modalProps} />;
+ * ```
+ */
+export function useCoffeeLoader(options: UseCoffeeLoaderOptions = {}): CoffeeLoaderController {
+  const { autoSuccess = false, cancellable = true } = options;
+
+  const [state, setState] = useState<LoaderState>(initialLoaderState);
+  // Synchronous copy: several actions in a row (or inside one event) see each other's result.
+  const stateRef = useRef(state);
+  // Latest options, read by stable actions (no stale callbacks, no re-created functions).
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+  // Incremented by each start(): lets track() ignore the result of an older run.
+  const runRef = useRef(0);
+
+  /** Applies an action; returns true if it changed something. */
+  const apply = useCallback((action: LoaderAction) => {
+    const next = loaderReducer(stateRef.current, action);
+    if (next === stateRef.current) return false;
+    stateRef.current = next;
+    setState(next);
+    return true;
+  }, []);
+
+  const close = useCallback(() => {
+    if (apply({ type: 'close' })) optionsRef.current.onClose?.();
+  }, [apply]);
+
+  const start = useCallback<CoffeeLoaderController['start']>(
+    (opts = {}) => {
+      runRef.current += 1;
+      apply({ type: 'start', progress: opts.progress, message: opts.message });
+      optionsRef.current.onStart?.();
+    },
+    [apply],
+  );
+
+  const setProgress = useCallback(
+    (progress: number | null) => {
+      apply({ type: 'progress', progress, autoSuccess: optionsRef.current.autoSuccess });
+    },
+    [apply],
+  );
+
+  const setMessage = useCallback((message: string | undefined) => void apply({ type: 'message', message }), [apply]);
+
+  const succeed = useCallback(() => void apply({ type: 'succeed' }), [apply]);
+
+  const fail = useCallback(
+    (error?: unknown) => {
+      if (apply({ type: 'fail', error })) optionsRef.current.onError?.(error);
+    },
+    [apply],
+  );
+
+  const cancel = useCallback(() => {
+    if (!apply({ type: 'cancel' })) return;
+    optionsRef.current.onCancel?.();
+    if (optionsRef.current.closeOnCancel !== false) close();
+  }, [apply, close]);
+
+  const reset = useCallback(() => {
+    runRef.current += 1;
+    apply({ type: 'reset' });
+  }, [apply]);
+
+  /** Called by the modal once the coffee is ready and the "ready" pause is over. */
+  const complete = useCallback(() => {
+    if (stateRef.current.phase !== 'success') return;
+    optionsRef.current.onComplete?.();
+    if (optionsRef.current.closeOnComplete !== false) close();
+  }, [close]);
+
+  const track = useCallback(
+    async <T,>(promise: Promise<T>, opts?: { progress?: number | null; message?: string }): Promise<T> => {
+      start(opts);
+      const run = runRef.current;
+      try {
+        const value = await promise;
+        if (run === runRef.current) succeed();
+        return value;
+      } catch (err) {
+        if (run === runRef.current) fail(err);
+        throw err;
+      }
+    },
+    [start, succeed, fail],
+  );
+
+  return useMemo<CoffeeLoaderController>(() => {
+    const { phase, open, progress, message, error } = state;
+    return {
+      phase,
+      isOpen: open,
+      isLoading: phase === 'loading',
+      isSuccess: phase === 'success',
+      isError: phase === 'error',
+      isCancelled: phase === 'cancelled',
+      progress,
+      indeterminate: progress === null,
+      error,
+      start,
+      setProgress,
+      setMessage,
+      succeed,
+      fail,
+      cancel,
+      close,
+      reset,
+      track,
+      modalProps: {
+        show: open,
+        status: phase === 'idle' ? 'loading' : phase,
+        progress,
+        message,
+        autoSuccess,
+        onComplete: complete,
+        onCancel: cancellable ? cancel : undefined,
+        onClose: close,
+        onRetry: options.onRetry,
+      },
+    };
+  }, [state, autoSuccess, cancellable, options.onRetry, start, setProgress, setMessage, succeed, fail, cancel, close, reset, track, complete]);
 }
 
 /* ─────────────── Animation model ─────────────── */
@@ -168,9 +367,14 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-/* ─────────────── The hook ─────────────── */
 
-export function useCoffeeLoader({
+/* ─────────────── useCoffeeAnimation — what the scene draws ─────────────── */
+
+/**
+ * Internal: turns a status + progress into the animated scene (used by CoffeeLoader).
+ * The coffee level eases towards the real progress and never exceeds it (rule 1).
+ */
+export function useCoffeeAnimation({
   active = true,
   progress,
   status: statusProp,
@@ -181,7 +385,7 @@ export function useCoffeeLoader({
   duration = 1800,
   onComplete,
   onError,
-}: UseCoffeeLoaderOptions = {}): CoffeeLoaderState {
+}: UseCoffeeAnimationOptions = {}): CoffeeAnimationState {
   const target = normalizeProgress(progress);
   const status = resolveStatus(statusProp, target, autoSuccess);
   const reducedMotion = usePrefersReducedMotion();
@@ -234,7 +438,9 @@ export function useCoffeeLoader({
     let raf = 0;
     let last = -1;
     const frame = (now: number) => {
-      const dt = last < 0 ? 0 : Math.min(0.05, (now - last) / 1000); // cap after a background tab
+      // Cap after a background tab. 0.25 s (not 1 frame) so that on a slow device (few fps) the glass
+      // still follows the real progress in real time instead of lagging behind it.
+      const dt = last < 0 ? 0 : Math.min(0.25, (now - last) / 1000);
       last = now;
       const { status: s, target: tg } = inputsRef.current;
       step(simRef.current, dt, s, tg);

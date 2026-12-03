@@ -1,7 +1,7 @@
 import { memo, useId, type CSSProperties, type ReactNode } from 'react';
 import { CoffeeMachine, CoffeeStream } from './CoffeeMachine';
 import { CoffeeCup } from './CoffeeCup';
-import { useCoffeeLoader } from '../hooks/useCoffeeLoader';
+import { useCoffeeAnimation } from '../hooks/useCoffeeLoader';
 import { GLASS, MACHINE, VIEW, surfaceY } from '../types';
 import type { LoaderSize, LoaderStatus, LoaderTheme, Locale, SceneState } from '../types';
 
@@ -230,7 +230,7 @@ export function CoffeeLoader({
 }: CoffeeLoaderProps) {
   const ownTitleId = useId();
   const tid = titleId ?? ownTitleId;
-  const s = useCoffeeLoader({ active, progress, status, autoSuccess, message, locale, paused, duration, onComplete, onError });
+  const s = useCoffeeAnimation({ active, progress, status, autoSuccess, message, locale, paused, duration, onComplete, onError });
   const m = s.messages;
   const loading = s.status === 'loading';
   const indet = s.indeterminate && loading;

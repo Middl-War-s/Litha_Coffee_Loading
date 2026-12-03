@@ -1,3 +1,244 @@
+/* ═══════════════════════════════════════════════════════════════
+   Litha Coffee Loading — styles. Every class is prefixed `lcl-`.
+   Theme / brand colours are CSS custom properties: override them
+   on `.lcl-card` (or any ancestor) to customise the loader.
+   ═══════════════════════════════════════════════════════════════ */
+
+.lcl-card {
+  --lcl-bg: radial-gradient(120% 90% at 50% 0%, #1d5a47 0%, #0f3a2e 45%, #08221b 100%);
+  --lcl-text: #f4ecdc;
+  --lcl-muted: rgba(244, 236, 220, 0.68);
+  --lcl-crema: #e8c48a;
+  --lcl-coffee: #6a3312;
+  --lcl-track: rgba(244, 236, 220, 0.14);
+  --lcl-border: rgba(232, 196, 138, 0.22);
+  --lcl-btn-bg: rgba(244, 236, 220, 0.08);
+  --lcl-btn-hover: rgba(244, 236, 220, 0.16);
+  --lcl-btn-primary-bg: #e8c48a;
+  --lcl-btn-primary-text: #2a160a;
+  --lcl-focus: #f2c27a;
+  --lcl-width: 380px;
+  --lcl-scene-max-h: min(52vh, 420px);
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: min(var(--lcl-width), calc(100vw - 32px));
+  padding: 20px 22px 18px;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--lcl-border);
+  background: var(--lcl-bg);
+  color: var(--lcl-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.4;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6), 0 2px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.lcl-card *,
+.lcl-card *::before,
+.lcl-card *::after {
+  box-sizing: border-box;
+}
+
+.lcl-card[data-theme='cream'] {
+  --lcl-bg: radial-gradient(120% 90% at 50% 0%, #fffaf1 0%, #f4ecdc 55%, #e9dcc4 100%);
+  --lcl-text: #2a160a;
+  --lcl-muted: rgba(42, 22, 10, 0.68);
+  --lcl-crema: #8a4d1f;
+  --lcl-track: rgba(42, 22, 10, 0.12);
+  --lcl-border: rgba(19, 70, 54, 0.22);
+  --lcl-btn-bg: rgba(19, 70, 54, 0.06);
+  --lcl-btn-hover: rgba(19, 70, 54, 0.14);
+  --lcl-btn-primary-bg: #134636;
+  --lcl-btn-primary-text: #f4ecdc;
+  --lcl-focus: #134636;
+}
+
+.lcl-card[data-size='sm'] { --lcl-width: 300px; --lcl-scene-max-h: min(40vh, 300px); padding: 16px 16px 14px; }
+.lcl-card[data-size='lg'] { --lcl-width: 480px; --lcl-scene-max-h: min(60vh, 540px); }
+
+/* ─────────────── Scene ─────────────── */
+.lcl-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  perspective: 900px;
+}
+
+.lcl-camera {
+  width: 100%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: 50% 60%;
+}
+
+.lcl-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: var(--lcl-scene-max-h);
+  overflow: visible;
+}
+
+.lcl-stage--idle .lcl-camera {
+  animation: lcl-breathe 6s ease-in-out infinite;
+}
+
+/* ─────────────── Info: message, progress, actions ─────────────── */
+.lcl-info {
+  position: relative;
+  z-index: 1;
+  margin-top: 10px;
+}
+
+.lcl-message-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.lcl-message {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.lcl-check {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  animation: lcl-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.lcl-progress {
+  position: relative;
+  height: 6px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--lcl-track);
+}
+
+.lcl-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--lcl-coffee), var(--lcl-crema));
+  transition: width 0.25s linear;
+}
+
+.lcl-progress--indeterminate .lcl-progress-fill {
+  width: 35%;
+  animation: lcl-indeterminate 1.4s ease-in-out infinite;
+}
+
+.lcl-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--lcl-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lcl-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.lcl-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 8px 18px;
+  border: 1px solid var(--lcl-border);
+  border-radius: 999px;
+  background: var(--lcl-btn-bg);
+  color: var(--lcl-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.lcl-btn:hover { background: var(--lcl-btn-hover); }
+.lcl-btn:active { transform: translateY(1px); }
+.lcl-btn:focus-visible { outline: 2px solid var(--lcl-focus); outline-offset: 2px; }
+
+.lcl-btn--primary {
+  border-color: transparent;
+  background: var(--lcl-btn-primary-bg);
+  color: var(--lcl-btn-primary-text);
+}
+.lcl-btn--primary:hover { background: var(--lcl-btn-primary-bg); filter: brightness(1.08); }
+
+.lcl-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─────────────── Background particles ─────────────── */
+.lcl-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lcl-bean-float {
+  position: absolute;
+  animation-name: lcl-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.lcl-bean-float svg { display: block; }
+
+.lcl-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--lcl-crema);
+  opacity: 0;
+  animation-name: lcl-mote-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* ─────────────── Machine details ─────────────── */
+.lcl-vibrate {
+  animation: lcl-vibrate 0.12s linear infinite;
+}
+
+.lcl-beans-grind {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: lcl-grind 0.18s ease-in-out infinite;
+}
+
+.lcl-spin {
+  animation: lcl-spin 1.1s linear infinite;
+}
+
+.lcl-pulse {
+  animation: lcl-pulse 1.6s ease-in-out infinite;
+}
+
 .lcl-steam {
   animation-name: lcl-steam-rise;
   animation-timing-function: ease-in-out;
@@ -7,6 +248,7 @@
   opacity: 0;
 }
 
+/* ─────────────── Keyframes ─────────────── */
 @keyframes lcl-steam-rise {
   0%   { opacity: 0;   translate: 0 10px;     scale: 0.9 0.6; }
   20%  { opacity: 1; }
@@ -14,6 +256,100 @@
   100% { opacity: 0;   translate: -3px -34px; scale: 1.2 1.1; }
 }
 
+@keyframes lcl-breathe {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+@keyframes lcl-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes lcl-indeterminate {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(310%); }
+}
+
+@keyframes lcl-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r0, 0deg)); }
+  50%      { transform: translate3d(6px, -18px, 0) rotate(calc(var(--r0, 0deg) + 25deg)); }
+}
+
+@keyframes lcl-mote-rise {
+  0%   { opacity: 0;   transform: translate3d(0, 0, 0); }
+  15%  { opacity: 0.6; }
+  85%  { opacity: 0.4; }
+  100% { opacity: 0;   transform: translate3d(8px, -90px, 0); }
+}
+
+@keyframes lcl-vibrate {
+  0%, 100% { transform: translate(0, 0); }
+  25%      { transform: translate(0.6px, -0.4px); }
+  50%      { transform: translate(-0.5px, 0.5px); }
+  75%      { transform: translate(0.4px, 0.3px); }
+}
+
+@keyframes lcl-grind {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50%      { transform: translate(0, 1.5px) rotate(1.5deg); }
+}
+
+@keyframes lcl-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes lcl-pulse {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 0.7; }
+}
+
+/* ─────────────── Reduced motion (rule 7) ─────────────── */
+.lcl-reduced .lcl-bean-float,
+.lcl-reduced .lcl-mote,
+.lcl-reduced .lcl-vibrate,
+.lcl-reduced .lcl-beans-grind,
+.lcl-reduced .lcl-camera {
+  animation: none !important;
+}
+.lcl-reduced .lcl-mote { display: none; }
+.lcl-reduced .lcl-progress-fill { transition: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .lcl-steam { animation-duration: 12s !important; }
+  .lcl-bean-float,
+  .lcl-mote,
+  .lcl-vibrate,
+  .lcl-beans-grind,
+  .lcl-camera,
+  .lcl-check { animation: none !important; }
+  .lcl-mote { display: none; }
+  .lcl-progress--indeterminate .lcl-progress-fill { animation-duration: 3s; }
+}
+
+/* ─────────────── CoffeeModal ─────────────── */
+.lcl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 12, 6, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  overscroll-behavior: contain;
+}
+
+.lcl-dialog {
+  position: relative;
+  max-width: 100%;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  outline: none;
+  border-radius: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lcl-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(20, 12, 6, 0.7); }
 }
