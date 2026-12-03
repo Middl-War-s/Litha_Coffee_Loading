@@ -51,7 +51,7 @@ export type ScreenMode = 'idle' | 'brewing' | 'done' | 'error';
 
 /**
  * Everything the SVG scene needs for one moment of the animation.
- * Produced by `useCoffeeLoader`, consumed by `CoffeeScene` and its layers.
+ * Produced by `useCoffeeAnimation`, consumed by `CoffeeScene` and its layers.
  * All 0..1 values are already clamped.
  */
 export interface SceneState {
@@ -80,10 +80,97 @@ export interface SceneState {
   glassOpacity: number;
 }
 
-/* ─────────────── Hook contract ─────────────── */
+/* ─────────────── Loading controller (useCoffeeLoader) ─────────────── */
 
-/** Options of `useCoffeeLoader` (CoffeeLoader passes its props through). */
+/** Where the loading is: not started (`idle`), or one of the displayed statuses. */
+export type LoaderPhase = 'idle' | LoaderStatus;
+
+/** The loading state managed by `useCoffeeLoader` (and the vanilla API). */
+export interface LoaderState {
+  phase: LoaderPhase;
+  /** Is the loader window shown. */
+  open: boolean;
+  /** 0–100, or `null` = indeterminate. Always normalised (clamped, NaN → null). */
+  progress: number | null;
+  /** Custom message while loading (`undefined` → default text for the locale). */
+  message?: string;
+  /** What `fail(error)` received. */
+  error?: unknown;
+}
+
+/** Options of `useCoffeeLoader`. */
 export interface UseCoffeeLoaderOptions {
+  /** progress = 100 counts as success without calling `succeed()`. Default false (rule 2). */
+  autoSuccess?: boolean;
+  /** Close the window once the coffee is ready (after `onComplete`). Default true. */
+  closeOnComplete?: boolean;
+  /** Close the window when the user cancels. Default true. */
+  closeOnCancel?: boolean;
+  /** Show a Cancel button (and Escape cancels) while loading. Default true. */
+  cancellable?: boolean;
+  /** Called by `start()`. */
+  onStart?: () => void;
+  /** End callback: the work succeeded and the coffee is ready (after the "coffee ready" pause). */
+  onComplete?: () => void;
+  /** End callback: `fail(error)` was called. */
+  onError?: (error: unknown) => void;
+  /** End callback: the loading was cancelled (Cancel button, Escape or `cancel()`). */
+  onCancel?: () => void;
+  /** The window was closed (whatever the reason). */
+  onClose?: () => void;
+  /** If set, a Retry button is shown on error. */
+  onRetry?: () => void;
+}
+
+/** What `useCoffeeLoader` returns: the state, the actions, and ready-made props for `<CoffeeModal>`. */
+export interface CoffeeLoaderController {
+  /* state */
+  phase: LoaderPhase;
+  isOpen: boolean;
+  isLoading: boolean;
+  isSuccess: boolean;
+  isError: boolean;
+  isCancelled: boolean;
+  /** 0–100, or `null` when indeterminate. */
+  progress: number | null;
+  indeterminate: boolean;
+  error: unknown;
+  /* actions */
+  /** Opens the window and starts a fresh loading (indeterminate unless a progress is given). */
+  start: (options?: { progress?: number | null; message?: string }) => void;
+  /** Real progress 0–100, or `null` for indeterminate. Ignored when not loading. */
+  setProgress: (progress: number | null) => void;
+  setMessage: (message: string | undefined) => void;
+  /** The work is done → the glass fills up → "coffee ready" → `onComplete`. */
+  succeed: () => void;
+  /** The work failed → error state → `onError(error)`. */
+  fail: (error?: unknown) => void;
+  /** Cancels the loading → `onCancel` (and closes unless `closeOnCancel: false`). */
+  cancel: () => void;
+  /** Hides the window → `onClose`. */
+  close: () => void;
+  /** Back to `idle`, window closed, no callback. */
+  reset: () => void;
+  /** start(), then succeed() / fail(error) when the promise settles. Late results after a cancel are ignored. */
+  track: <T>(promise: Promise<T>, options?: { progress?: number | null; message?: string }) => Promise<T>;
+  /** Spread on the modal: `<CoffeeModal {...loader.modalProps} />`. */
+  modalProps: {
+    show: boolean;
+    status: LoaderStatus;
+    progress: number | null;
+    message?: string;
+    autoSuccess: boolean;
+    onComplete: () => void;
+    onCancel?: () => void;
+    onClose: () => void;
+    onRetry?: () => void;
+  };
+}
+
+/* ─────────────── Animation hook contract (useCoffeeAnimation) ─────────────── */
+
+/** Options of `useCoffeeAnimation` (CoffeeLoader passes its props through). */
+export interface UseCoffeeAnimationOptions {
   /** Is the loader running. Default true. */
   active?: boolean;
   /** Real progress 0–100. `null` / `undefined` / `NaN` → indeterminate. Clamped to 0–100. */
@@ -103,8 +190,8 @@ export interface UseCoffeeLoaderOptions {
   onError?: () => void;
 }
 
-/** What `useCoffeeLoader` returns. */
-export interface CoffeeLoaderState {
+/** What `useCoffeeAnimation` returns: everything the card and the scene draw. */
+export interface CoffeeAnimationState {
   /** Status actually displayed. */
   status: LoaderStatus;
   /** No real progress known: the machine pours, no percentage is claimed. */

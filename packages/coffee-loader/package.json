@@ -1,11 +1,37 @@
 {
-  "name": "@litha/coffee-loader",
+  "name": "@middleware010/litha-coffee-loader",
   "version": "1.0.0",
-  "description": "Litha Espresso coffee-loading component: the espresso glass is the progress indicator (React + TypeScript + SVG + CSS).",
+  "description": "Litha Espresso coffee-loading modal: an animated espresso machine fills a glass as your app loads. Plain JavaScript API (no framework needed) + React components.",
+  "keywords": [
+    "loader",
+    "loading",
+    "spinner",
+    "modal",
+    "progress",
+    "coffee",
+    "espresso",
+    "litha",
+    "react",
+    "vanilla-js",
+    "web"
+  ],
+  "license": "MIT",
+  "author": "Litha Coffee Loading team",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Middl-War-s/Litha_Coffee_Loading.git",
+    "directory": "packages/coffee-loader"
+  },
+  "homepage": "https://github.com/Middl-War-s/Litha_Coffee_Loading#readme",
+  "bugs": {
+    "url": "https://github.com/Middl-War-s/Litha_Coffee_Loading/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "unpkg": "./dist/coffee-loader.global.js",
+  "jsdelivr": "./dist/coffee-loader.global.js",
   "exports": {
     ".": {
       "import": {
@@ -17,42 +43,64 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./styles.css": "./dist/animations/coffee-animations.css"
+    "./vanilla": {
+      "import": {
+        "types": "./dist/vanilla.d.ts",
+        "default": "./dist/vanilla.js"
+      },
+      "require": {
+        "types": "./dist/vanilla.d.cts",
+        "default": "./dist/vanilla.cjs"
+      }
+    },
+    "./global": "./dist/coffee-loader.global.js",
+    "./styles.css": "./dist/animations/coffee-animations.css",
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./dist/coffee-loader.global.js"
   ],
   "scripts": {
-    "build": "tsup && node -e \"require('fs').cpSync('src/animations','dist/animations',{recursive:true})\"",
+    "build": "npm run clean && tsup && node -e \"require('fs').cpSync('src/animations','dist/animations',{recursive:true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
-  },
-  "tsup": {
-    "entry": [
-      "src/index.ts"
-    ],
-    "format": [
-      "esm",
-      "cjs"
-    ],
-    "dts": true,
-    "clean": true,
-    "target": "es2020"
+    "test": "vitest run",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"
   },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "framer-motion": "^11.18.2"
+  },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
+    "jsdom": "^25.0.1",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "tsup": "^9.0.0",
-    "typescript": "^5.5.0"
+    "typescript": "^5.5.0",
+    "vitest": "^3.2.7"
   },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }
