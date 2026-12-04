@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crema Cloud — exemple</title>
+<meta name="description" content="Application d’exemple qui utilise @middleware010/litha-coffee-loader : envoi de fichiers, tableau de bord, synchronisation avec erreur, export annulable.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="app.css">
+<!-- 1. The package, straight from npm (no build step): exposes window.LithaCoffeeLoader -->
+<script src="https://cdn.jsdelivr.net/npm/@middleware010/litha-coffee-loader@1.0.0/dist/coffee-loader.global.js" defer></script>
+<!-- 2. The app code that uses it -->
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <div class="logo"><span class="logo-dot" aria-hidden="true"></span>Crema Cloud <span class="tag">exemple</span></div>
+    <div class="bar-tools">
+      <label class="sel"><span>Thème du loader</span>
+        <select id="optTheme"><option value="forest">forest</option><option value="cream">cream</option></select>
+      </label>
+      <label class="sel"><span>Langue</span>
+        <select id="optLocale"><option value="fr">Français</option><option value="en">English</option></select>
+      </label>
+      <a class="back" href="../index.html#/exemple">← Documentation</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Bonjour 👋</h1>
+    <p>Chaque action ci-dessous utilise le <strong>vrai</strong> package <code>@middleware010/litha-coffee-loader</code>. Les serveurs sont simulés dans votre navigateur ; aucune donnée ne quitte votre ordinateur.</p>
+    <p class="status" id="libStatus" role="status">Chargement du package…</p>
+  </div>
+
+  <div class="layout">
+    <div class="cards">
+      <!-- 1. Upload: real progress -->
+      <section class="card" aria-labelledby="t-upload">
+        <div class="card-h"><span class="num">1</span><h2 id="t-upload">Envoyer des fichiers</h2><span class="pill">progression réelle</span></div>
+        <p>Choisissez des fichiers : leur taille réelle sert à calculer la progression. Sans choix, trois fichiers d’exemple sont envoyés.</p>
+        <div class="row">
+          <label class="file"><input type="file" id="files" multiple><span id="filesLabel">Choisir des fichiers…</span></label>
+          <button class="btn" id="btnUpload">Envoyer</button>
+        </div>
+        <ul class="files" id="uploaded" aria-live="polite"></ul>
+      </section>
+
+      <!-- 2. Dashboard: a promise, no percentage -->
+      <section class="card" aria-labelledby="t-dash">
+        <div class="card-h"><span class="num">2</span><h2 id="t-dash">Tableau de bord</h2><span class="pill">track(promesse)</span></div>
+        <p>Une requête dont on ne connaît pas la durée : la machine verse sans afficher de pourcentage.</p>
+        <button class="btn" id="btnDash">Charger les statistiques</button>
+        <div class="stats" id="stats" aria-live="polite">
+          <div class="stat"><span>Commandes</span><b>—</b></div>
+          <div class="stat"><span>Chiffre d’affaires</span><b>—</b></div>
+          <div class="stat"><span>Cafés servis</span><b>—</b></div>
+        </div>
+      </section>
+
+      <!-- 3. Sync: error then retry -->
+      <section class="card" aria-labelledby="t-sync">
+        <div class="card-h"><span class="num">3</span><h2 id="t-sync">Synchroniser</h2><span class="pill warn">erreur + réessai</span></div>
+        <p>La première tentative échoue toujours (connexion perdue à 60 %). Cliquez sur « Réessayer » dans la fenêtre : la seconde réussit.</p>
+        <button class="btn" id="btnSync">Synchroniser maintenant</button>
+        <p class="note" id="syncInfo" aria-live="polite">Jamais synchronisé.</p>
+      </section>
+
+      <!-- 4. Export: long and cancellable, makes a real CSV file -->
+      <section class="card" aria-labelledby="t-export">
+        <div class="card-h"><span class="num">4</span><h2 id="t-export">Exporter un rapport</h2><span class="pill">annulable</span></div>
+        <p>Génère un vrai fichier CSV. Pendant l’export, cliquez sur « Annuler » ou appuyez sur Échap.</p>
+        <div class="row">
+          <label class="sel inline"><span>Lignes</span>
+            <select id="rows"><option value="5000">5 000</option><option value="20000" selected>20 000</option><option value="60000">60 000</option></select>
+          </label>
+          <button class="btn" id="btnExport">Exporter en CSV</button>
+        </div>
+        <p class="note" id="exportInfo" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <aside class="journal" aria-labelledby="t-log">
+      <div class="journal-h"><h2 id="t-log">Journal</h2><button class="link" id="logClear">Effacer</button></div>
+      <p class="hint">Chaque appel au package et chaque callback reçu.</p>
+      <ol class="log" id="log" role="log"></ol>
+    </aside>
+  </div>
+</main>
+</body>
+</html>
