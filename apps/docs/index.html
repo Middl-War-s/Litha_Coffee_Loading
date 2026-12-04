@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Litha Coffee Loader — Documentation</title>
+<meta name="description" content="Documentation du package npm @middleware010/litha-coffee-loader : une fenêtre de chargement où une machine à espresso remplit un verre au rythme de votre application.">
+<script>
+  /* Apply the saved theme before the first paint (no light flash in dark mode). */
+  try { var t = localStorage.getItem('litha-docs-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/docs.css">
+<!-- The package itself, published on npm (global build: window.LithaCoffeeLoader). -->
+<script src="https://cdn.jsdelivr.net/npm/@middleware010/litha-coffee-loader@1.0.0/dist/coffee-loader.global.js" defer></script>
+<script src="assets/snippets.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</head>
+<body>
+<a class="sr-only" href="#main">Aller au contenu</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/accueil" aria-label="Litha Coffee Loader, accueil de la documentation">
+      <span class="brand-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.2 1 1.2 1 2.4M12 3c0 1.2 1 1.2 1 2.4"/></svg></span>
+      <span class="brand-name">litha coffee loader</span>
+      <span class="brand-badge">docs</span>
+    </a>
+    <nav class="topnav" aria-label="Navigation principale">
+      <a class="tn" data-tn="docs" href="#/demarrer">Documentation</a>
+      <a class="tn" data-tn="demo" href="#/demo">Démo</a>
+      <a class="tn" data-tn="exemple" href="#/exemple">Exemple</a>
+      <a class="tn" data-tn="api" href="#/api">API</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="search search-desk">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label for="search-desk" class="sr-only">Rechercher dans la documentation</label>
+      <input id="search-desk" class="search-in" type="search" placeholder="Rechercher…" data-search autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results-desk" aria-autocomplete="list">
+      <span class="kbd" data-kbd aria-hidden="true">Ctrl K</span>
+      <div class="results" id="results-desk" role="listbox" aria-label="Résultats" hidden></div>
+    </div>
+    <button class="icon-btn tab-only" id="msearchBtn" aria-label="Rechercher" aria-expanded="false" aria-controls="msearch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <a class="icon-btn gh" href="https://www.npmjs.com/package/@middleware010/litha-coffee-loader" target="_blank" rel="noopener" aria-label="Le package sur npm (nouvel onglet)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px"><path d="M3 7h18v9h-9v2H8v-2H3z"/><path d="M7 10v3M11 10v4M15 10v3"/></svg></a>
+    <a class="icon-btn gh" href="https://github.com/Middl-War-s/Litha_Coffee_Loading" target="_blank" rel="noopener" aria-label="Le code source sur GitHub (nouvel onglet)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+    <button class="icon-btn" id="themeBtn" aria-label="Passer au thème sombre">
+      <span class="ic-sun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+      <span class="ic-moon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+    </button>
+    <button class="icon-btn m-only" id="menuBtn" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side">
+      <span class="ic-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+      <span class="ic-x"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+    </button>
+  </div>
+  <div id="msearch" hidden>
+    <div class="search">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label for="search-m" class="sr-only">Rechercher dans la documentation</label>
+      <input id="search-m" class="search-in" type="search" placeholder="Rechercher…" data-search autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results-m" aria-autocomplete="list">
+      <div class="results" id="results-m" role="listbox" aria-label="Résultats" hidden></div>
+    </div>
+  </div>
+</header>
+
+<div class="band">Nuit de l’Info 2026 · défi Litha Espresso — <strong>v1.0.0 disponible sur npm.</strong> <a href="#/demarrer/installer">Installer en une ligne →</a></div>
+
+<div class="shell">
+  <aside class="side" id="side" aria-label="Navigation de la documentation">
+    <div class="side-version"><span>v1.0.0</span><span>Dernière version</span></div>
+    <nav aria-label="Sommaire">
+      <a class="nav-item" href="#/accueil">Accueil<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <div class="side-label">Démarrer</div>
+      <a class="nav-item" href="#/demarrer">Démarrage rapide<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/demarrer/installer">Installation<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/demarrer/importer">Importer le package<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/demarrer/premier">Premier chargement<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <div class="side-label">Guides</div>
+      <a class="nav-item" href="#/guides/progression">Progression réelle<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/guides/indetermine">Sans pourcentage<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/guides/promesse">Suivre une promesse<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/guides/erreurs">Erreurs et réessai<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/guides/annulation">Annulation<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/guides/personnaliser">Personnaliser<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/guides/accessibilite">Accessibilité<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/react">Avec React<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <div class="side-label">Référence</div>
+      <a class="nav-item" href="#/api">Référence API<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <div class="side-label">Essayer</div>
+      <a class="nav-item" href="#/demo">Démo interactive<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/exemple">Exemple d’application<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <div class="side-label">Ressources</div>
+      <a class="nav-item" href="#/faq">FAQ<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a class="nav-item" href="#/nouveautes">Nouveautés<svg class="ic sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    </nav>
+    <div class="side-help"><div><strong>Une question ?</strong>Ouvrez un ticket sur <a href="https://github.com/Middl-War-s/Litha_Coffee_Loading/issues" target="_blank" rel="noopener">GitHub</a>.</div></div>
+  </aside>
+
+  <main class="main" id="main" tabindex="-1">
+
+<!-- ═════════════════════════ ACCUEIL ═════════════════════════ -->
+<section class="page" data-page="accueil" data-title="Accueil">
+  <div class="wide">
+    <section class="hero">
+      <div class="sticker" aria-hidden="true"><b>1 ligne</b>pour installer</div>
+      <div class="hero-grid">
+        <div>
+          <div class="pill-v"><span>v1.0.0</span><span>Nuit de l’Info 2026 · défi Litha Espresso</span></div>
+          <h1>Le chargement,<br><span class="hl">version espresso.</span></h1>
+          <p>Une fenêtre de chargement où une machine à espresso <strong>remplit un verre au rythme de votre application</strong>. Quand le travail est fini, le café est prêt et la fenêtre se ferme. Un seul package npm, en JavaScript pur, en React ou avec une simple balise <code style="background:rgba(255,255,255,.12);border-color:transparent;color:#fff">&lt;script&gt;</code>.</p>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+            <a class="btn btn-crema" href="#/demarrer">Démarrer <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+            <button class="btn btn-ghost-light" data-try="hero">Voir la machine en action <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button>
+          </div>
+          <div class="cmd" data-cmd="pm"></div>
+        </div>
+        <div data-code="hero" data-name="app.js" data-lang="JavaScript"></div>
+      </div>
+      <div class="hero-meta"><span>JavaScript pur ou React</span><span aria-hidden="true">/</span><span>Progression honnête</span><span aria-hidden="true">/</span><span>Accessible</span><span aria-hidden="true">/</span><span>FR · EN</span><span aria-hidden="true">/</span><span>Licence MIT</span></div>
+    </section>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;margin:48px 0 18px">
+      <h2 style="margin:0">Par où commencer</h2>
+      <span class="meta">Du premier <code>npm install</code> au premier café.</span>
+    </div>
+    <div class="g3">
+      <a class="card" href="#/demarrer"><span class="card-n">01</span><span class="card-t">Démarrage rapide</span><span class="card-d">Installer, importer et afficher votre premier chargement en cinq minutes.</span><span class="card-l">Suivre le guide <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+      <a class="card" href="#/demo"><span class="card-n">02</span><span class="card-t">Démo interactive</span><span class="card-d">Changez le thème, la taille, la langue et lancez chaque scénario en direct.</span><span class="card-l">Essayer <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+      <a class="card" href="#/api"><span class="card-n">03</span><span class="card-t">Référence API</span><span class="card-d">Chaque option, chaque méthode, chaque prop. Tout au même endroit.</span><span class="card-l">Consulter <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+    </div>
+
+    <h2 style="margin:56px 0 20px">Tout ce qu’il faut. <span class="hl">Rien de plus.</span></h2>
+    <div class="g3" style="gap:26px">
+      <div class="feature"><b><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Progression honnête</b><span>Le niveau du café suit votre progression réelle et ne la dépasse jamais. Le succès n’est affiché que lorsque vous le confirmez.</span></div>
+      <div class="feature"><b><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Réel ou indéterminé</b><span>Donnez un pourcentage de 0 à 100, ou rien du tout : la machine verse sans afficher de chiffre inventé.</span></div>
+      <div class="feature"><b><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Fonctionne partout</b><span>API JavaScript sans framework, composants React, ou un fichier unique à charger avec <code>&lt;script&gt;</code>.</span></div>
+      <div class="feature"><b><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Erreur et annulation</b><span>Un état d’erreur bien distinct, des boutons Réessayer, Annuler et Fermer, et des callbacks pour chaque fin.</span></div>
+      <div class="feature"><b><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Accessible</b><span>Fenêtre modale, focus piégé et restauré, touche Échap, lecteur d’écran, et respect du réglage « réduire les animations ».</span></div>
+      <div class="feature"><b><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Personnalisable</b><span>Deux thèmes, trois tailles, français ou anglais, votre message, votre logo et des variables CSS.</span></div>
+    </div>
+
+    <h2 style="margin:56px 0 16px">Comment ça marche</h2>
+    <div class="g3">
+      <div class="card"><span class="card-n">1 · Votre application parle</span><span class="card-d"><code>start()</code>, <code>setProgress(40)</code>, <code>succeed()</code> : vous dites où en est votre travail.</span></div>
+      <div class="card"><span class="card-n">2 · Le package dessine</span><span class="card-d">La machine moud, verse, le verre se remplit, la vapeur monte quand le café est prêt.</span></div>
+      <div class="card"><span class="card-n">3 · Vous gardez la main</span><span class="card-d">Le package n’envoie jamais de requête et n’arrête jamais votre travail : il ne fait qu’afficher.</span></div>
+    </div>
+
+    <section class="try">
+      <div>
+        <h2>Voir la machine en action</h2>
+        <p>Le vrai package, chargé depuis npm : un chargement de 0 à 100 %, puis « Votre café est prêt ».</p>
+        <div class="cdn-status" data-cdn-status>Chargement du package…</div>
+      </div>
+      <button class="btn btn-primary" data-try="hero">Lancer un chargement <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button>
+    </section>
+  </div>
+</section>
+
+<!-- ═════════════════════════ DÉMARRER ═════════════════════════ -->
+<section class="page" data-page="demarrer" data-title="Démarrage rapide">
+  <div class="row">
+    <article class="content">
+      <nav class="crumbs" aria-label="Fil d’Ariane"><a href="#/accueil">Docs</a><span aria-hidden="true">/</span><span>Démarrage rapide</span></nav>
+      <div class="eyebrow">Démarrage rapide</div>
+      <h1>De l’installation au <span class="hl">premier café.</span></h1>
+      <p class="lead">Installez le package, importez-le, puis affichez votre premier chargement. Comptez cinq minutes.</p>
+      <div class="meta">5 min de lecture · Navigateurs modernes · React 18+ facultatif</div>
+
+      <div class="callout" id="demarrer-avant">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+        <div><p><strong>Avant de commencer.</strong> Pour l’installer avec npm, il vous faut Node.js 18 ou plus récent. Sans outil de build, une simple balise <code>&lt;script&gt;</code> suffit : rien à installer.</p></div>
+      </div>
+
+      <section class="doc" id="demarrer-installer">
+        <div class="step-h"><span class="step-n">01</span><h2>Installer le package</h2></div>
+        <p>Dans le dossier de votre projet, lancez la commande de votre gestionnaire de paquets. Cliquez sur l’icône pour la copier.</p>
+        <div data-install></div>
+        <h3>Sans outil de build</h3>
+        <p>Ajoutez ce fichier à votre page HTML. Il contient tout (React compris) et expose <code>window.LithaCoffeeLoader</code>.</p>
+        <div data-code="importScript" data-name="index.html" data-lang="HTML"></div>
+      </section>
+
+      <section class="doc" id="demarrer-importer">
+        <div class="step-h"><span class="step-n">02</span><h2>Importer le package</h2></div>
+        <p>Choisissez la façon d’importer qui correspond à votre projet.</p>
+        <div class="tabs" role="tablist" aria-label="Façon d’importer">
+          <button class="tab" role="tab" id="imp-tab-js" aria-controls="imp-js" aria-selected="true" data-tabs="imp">JavaScript (tout framework)</button>
+          <button class="tab" role="tab" id="imp-tab-react" aria-controls="imp-react" aria-selected="false" tabindex="-1" data-tabs="imp">React</button>
+          <button class="tab" role="tab" id="imp-tab-script" aria-controls="imp-script" aria-selected="false" tabindex="-1" data-tabs="imp">Balise &lt;script&gt;</button>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="imp-js" aria-labelledby="imp-tab-js">
+          <div data-code="importVanilla" data-name="main.js" data-lang="JavaScript"></div>
+          <p>Fonctionne avec Vue, Angular, Svelte, du JavaScript pur… React est déjà inclus dans ce fichier : votre page n’a besoin de rien d’autre, et la feuille de style est ajoutée automatiquement.</p>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="imp-react" aria-labelledby="imp-tab-react" hidden>
+          <div data-code="importReact" data-name="App.jsx" data-lang="React"></div>
+          <p>Pour une application React 18 ou plus récente : les composants utilisent <em>votre</em> React. N’oubliez pas d’importer la feuille de style une fois. Voir le guide <a href="#/react">Avec React</a>.</p>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="imp-script" aria-labelledby="imp-tab-script" hidden>
+          <div data-code="importScript" data-name="index.html" data-lang="HTML"></div>
+          <p>Idéal pour un site statique ou un prototype : aucune installation, aucun build.</p>
+        </div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th scope="col">Chemin d’import</th><th scope="col">Pour qui</th><th scope="col">Contient</th></tr></thead>
+          <tbody>
+            <tr><td>…/vanilla</td><td>Tout projet JavaScript, avec ou sans framework</td><td><code>createCoffeeLoader()</code>, <code>injectStyles()</code> ; React inclus</td></tr>
+            <tr><td>@middleware010/litha-coffee-loader</td><td>Applications React 18+</td><td><code>useCoffeeLoader</code>, <code>CoffeeModal</code>, <code>CoffeeLoader</code>…</td></tr>
+            <tr><td>…/styles.css</td><td>React, ou CSP stricte</td><td>Toute la feuille de style (classes <code>lcl-</code>)</td></tr>
+            <tr><td>…/global</td><td>Balise <code>&lt;script&gt;</code></td><td>Le même API que <code>/vanilla</code>, sur <code>window.LithaCoffeeLoader</code></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="doc" id="demarrer-premier">
+        <div class="step-h"><span class="step-n">03</span><h2>Afficher votre premier chargement</h2></div>
+        <p>Créez le loader une seule fois, puis appelez <code>start()</code> quand votre travail commence et <code>succeed()</code> quand il se termine.</p>
+        <div data-code="first" data-name="commandes.js" data-lang="JavaScript"></div>
+        <div class="ok"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>C’est tout. Votre premier chargement est prêt.</div>
+        <p style="margin-top:14px"><button class="btn btn-line" data-try="indeterminate">Lancer cet exemple <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button></p>
+      </section>
+
+      <section class="doc" id="demarrer-cycle">
+        <h2>Les six actions à retenir</h2>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th scope="col">Action</th><th scope="col">Ce qui se passe à l’écran</th></tr></thead>
+          <tbody>
+            <tr><td>start()</td><td>La fenêtre s’ouvre, la machine moud puis verse dans un verre vide.</td></tr>
+            <tr><td>setProgress(n)</td><td>Le café monte jusqu’à <code>n</code> % (0 à 100). <code>null</code> = sans pourcentage.</td></tr>
+            <tr><td>succeed()</td><td>Le verre se remplit, « Votre café est prêt », puis la fenêtre se ferme.</td></tr>
+            <tr><td>fail(err)</td><td>État d’erreur, boutons Réessayer / Fermer, callback <code>onError(err)</code>.</td></tr>
+            <tr><td>cancel()</td><td>« Préparation annulée », callback <code>onCancel</code>, puis fermeture.</td></tr>
+            <tr><td>stop()</td><td>Ferme la fenêtre immédiatement.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="doc" id="demarrer-suite">
+        <h2>Et ensuite ?</h2>
+        <div class="g2">
+          <a class="card" href="#/guides/progression"><span class="card-t" style="font-size:15px;color:var(--accent)">Guides →</span><span class="card-d">Progression réelle, promesses, erreurs, annulation.</span></a>
+          <a class="card" href="#/demo"><span class="card-t" style="font-size:15px;color:var(--accent)">Démo interactive →</span><span class="card-d">Réglez chaque option et voyez le résultat en direct.</span></a>
+        </div>
+      </section>
+
+      <div class="help"><span>Cette page vous a aidé ? <a href="https://github.com/Middl-War-s/Litha_Coffee_Loading/issues" target="_blank" rel="noopener">Dites-le-nous</a>.</span><div class="pager"><a href="#/guides"><small>Suivant</small><b>Guides →</b></a></div></div>
+    </article>
+    <nav class="toc" aria-label="Sur cette page">
+      <div class="toc-title">Sur cette page</div>
+      <a href="#/demarrer/installer" data-sec="demarrer-installer">Installer</a>
+      <a href="#/demarrer/importer" data-sec="demarrer-importer">Importer</a>
+      <a href="#/demarrer/premier" data-sec="demarrer-premier">Premier chargement</a>
+      <a href="#/demarrer/cycle" data-sec="demarrer-cycle">Les six actions</a>
+      <a href="#/demarrer/suite" data-sec="demarrer-suite">Et ensuite</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ═════════════════════════ GUIDES ═════════════════════════ -->
+<section class="page" data-page="guides" data-title="Guides">
+  <div class="row">
+    <article class="content">
+      <nav class="crumbs" aria-label="Fil d’Ariane"><a href="#/accueil">Docs</a><span aria-hidden="true">/</span><span>Guides</span></nav>
+      <div class="eyebrow">Guides</div>
+      <h1>Chaque situation, <span class="hl">pas à pas.</span></h1>
+      <p class="lead">Les exemples utilisent l’API JavaScript (<code>createCoffeeLoader</code>). En React, le hook <code>useCoffeeLoader</code> offre exactement les mêmes actions.</p>
+
+      <div class="callout">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div>
+          <p><strong>Ce que le package garantit, quoi qu’il arrive</strong></p>
+          <p>Le niveau du café ne dépasse jamais la progression que vous donnez. Atteindre 100 % ne vaut pas succès : il faut appeler <code>succeed()</code> (ou activer <code>autoSuccess</code>). Les valeurs sont ramenées entre 0 et 100, et <code>NaN</code> veut dire « sans pourcentage ». Après une annulation, une réponse tardive ne rouvre pas la fenêtre.</p>
+        </div>
+      </div>
+
+      <section class="doc" id="guides-progression">
+        <h2>Progression réelle</h2>
+        <p>Quand vous savez où en est votre travail (fichiers envoyés, lignes importées…), passez une valeur de 0 à 100 à <code>setProgress()</code>. Le café monte en douceur jusqu’à cette valeur, jamais au-delà. Si la progression stagne, le filet de café s’affine au lieu de faire semblant de remplir.</p>
+        <div data-code="progress" data-name="envoi.js" data-lang="JavaScript"></div>
+        <button class="btn btn-line" data-try="progress">Essayer <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button>
+        <button class="btn btn-line" data-try="stall">Essayer avec une pause <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button>
+      </section>
+
+      <section class="doc" id="guides-indetermine">
+        <h2>Sans pourcentage (indéterminé)</h2>
+        <p>Si vous ne connaissez pas la durée, appelez <code>start()</code> sans progression. La machine verse et l’écran affiche « ••• » : aucun chiffre inventé.</p>
+        <div data-code="indeterminate" data-name="indetermine.js" data-lang="JavaScript"></div>
+        <button class="btn btn-line" data-try="indeterminate">Essayer <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button>
+      </section>
+
+      <section class="doc" id="guides-promesse">
+        <h2>Suivre une promesse</h2>
+        <p><code>track(promesse)</code> fait tout pour vous : il ouvre la fenêtre, appelle <code>succeed()</code> si la promesse réussit et <code>fail(err)</code> si elle échoue. Il renvoie le résultat de la promesse.</p>
+        <div data-code="track" data-name="tableau-de-bord.js" data-lang="JavaScript"></div>
+        <button class="btn btn-line" data-try="track">Essayer <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button>
+      </section>
+
+      <section class="doc" id="guides-erreurs">
+        <h2>Erreurs et réessai</h2>
+        <p><code>fail(err)</code> affiche un état d’erreur bien différent du succès et appelle <code>onError(err)</code>. Si vous passez <code>onRetry</code>, un bouton « Réessayer » apparaît ; le bouton « Fermer » est toujours là.</p>
+        <div data-code="errors" data-name="import.js" data-lang="JavaScript"></div>
+        <button class="btn btn-line" data-try="error">Essayer (échec puis réessai) <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button>
+      </section>
+
+      <section class="doc" id="guides-annulation">
+        <h2>Annulation</h2>
+        <p>Passez <code>onCancel</code> pour afficher un bouton « Annuler » pendant le chargement ; la touche Échap annule aussi. Le package ne stoppe jamais votre travail lui-même : c’est dans <code>onCancel</code> que vous l’arrêtez, par exemple avec un <code>AbortController</code>.</p>
+        <div data-code="cancel" data-name="export.js" data-lang="JavaScript"></div>
+        <button class="btn btn-line" data-try="cancel">Essayer (cliquez sur Annuler) <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></button>
+      </section>
+
+      <section class="doc" id="guides-personnaliser">
+        <h2>Personnaliser</h2>
+        <p>Thème, taille, langue, message et logo se règlent à la création, ou plus tard avec <code>update()</code>.</p>
+        <div data-code="options" data-name="options.js" data-lang="JavaScript"></div>
+        <h3>Couleurs et dimensions (variables CSS)</h3>
+        <p>Toutes les couleurs sont des variables CSS. Surchargez-les sur <code>.lcl-card</code> pour adopter votre charte. La liste complète est dans la <a href="#/api/css">référence</a>.</p>
+        <div data-code="cssVars" data-name="mon-theme.css" data-lang="CSS"></div>
+        <h3>Politique de sécurité (CSP) stricte</h3>
+        <p>Par défaut, la feuille de style est ajoutée dans <code>&lt;head&gt;</code>. Si votre CSP interdit les styles en ligne, désactivez l’injection et chargez le fichier CSS vous-même :</p>
+        <div data-code="csp" data-name="main.js" data-lang="JavaScript"></div>
+        <div data-code="cspLink" data-name="index.html" data-lang="HTML"></div>
+      </section>
+
+      <section class="doc" id="guides-accessibilite">
+        <h2>Accessibilité</h2>
+        <p>Rien à faire de votre côté : tout est intégré.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th scope="col">Fonction</th><th scope="col">Comportement</th></tr></thead>
+          <tbody>
+            <tr><td>Fenêtre</td><td><code>role="dialog"</code>, <code>aria-modal</code>, titre relié par <code>aria-labelledby</code>.</td></tr>
+            <tr><td>Focus</td><td>Il entre dans la fenêtre, reste piégé à l’intérieur (Tab / Maj+Tab), puis revient où il était à la fermeture.</td></tr>
+            <tr><td>Clavier</td><td>Échap annule pendant le chargement (si <code>onCancel</code>), ferme une fois terminé.</td></tr>
+            <tr><td>Progression</td><td><code>role="progressbar"</code> avec <code>aria-valuenow</code> (absent en mode indéterminé).</td></tr>
+            <tr><td>Lecteur d’écran</td><td>Une zone « live » annonce les changements de message (polie ; assertive en cas d’erreur), pas chaque pourcentage.</td></tr>
+            <tr><td>Animations</td><td>Avec « réduire les animations », plus de vagues, de vibrations ni de particules ; les niveaux sautent au lieu de glisser.</td></tr>
+            <tr><td>Défilement</td><td>La page derrière ne défile plus tant que la fenêtre est ouverte.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="doc" id="guides-frameworks">
+        <h2>Avec Vue, Angular, Svelte…</h2>
+        <p>L’import <code>/vanilla</code> fonctionne dans n’importe quel framework. Créez le loader, utilisez-le, et appelez <code>destroy()</code> quand le composant disparaît. Exemple avec Vue :</p>
+        <div data-code="vue" data-name="Menu.vue" data-lang="Vue"></div>
+      </section>
+
+      <section class="doc" id="guides-nettoyage">
+        <h2>Nettoyer</h2>
+        <p>Un loader peut servir autant de fois que vous voulez. Quand vous n’en avez plus besoin (changement de page dans une application monopage, par exemple), libérez-le :</p>
+        <div data-code="destroy" data-name="main.js" data-lang="JavaScript"></div>
+      </section>
+
+      <div class="help"><span>Cette page vous a aidé ? <a href="https://github.com/Middl-War-s/Litha_Coffee_Loading/issues" target="_blank" rel="noopener">Dites-le-nous</a>.</span><div class="pager"><a href="#/demarrer"><small>Précédent</small><b>← Démarrage</b></a><a href="#/react"><small>Suivant</small><b>Avec React →</b></a></div></div>
+    </article>
+    <nav class="toc" aria-label="Sur cette page">
+      <div class="toc-title">Sur cette page</div>
+      <a href="#/guides/progression" data-sec="guides-progression">Progression réelle</a>
+      <a href="#/guides/indetermine" data-sec="guides-indetermine">Sans pourcentage</a>
+      <a href="#/guides/promesse" data-sec="guides-promesse">Suivre une promesse</a>
+      <a href="#/guides/erreurs" data-sec="guides-erreurs">Erreurs et réessai</a>
+      <a href="#/guides/annulation" data-sec="guides-annulation">Annulation</a>
+      <a href="#/guides/personnaliser" data-sec="guides-personnaliser">Personnaliser</a>
+      <a href="#/guides/accessibilite" data-sec="guides-accessibilite">Accessibilité</a>
+      <a href="#/guides/frameworks" data-sec="guides-frameworks">Autres frameworks</a>
+      <a href="#/guides/nettoyage" data-sec="guides-nettoyage">Nettoyer</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ═════════════════════════ REACT ═════════════════════════ -->
+<section class="page" data-page="react" data-title="Avec React">
+  <div class="row">
+    <article class="content">
+      <nav class="crumbs" aria-label="Fil d’Ariane"><a href="#/accueil">Docs</a><span aria-hidden="true">/</span><a href="#/guides">Guides</a><span aria-hidden="true">/</span><span>Avec React</span></nav>
+      <div class="eyebrow">React 18+</div>
+      <h1>Avec <span class="hl">React</span></h1>
+      <p class="lead">Le hook <code>useCoffeeLoader</code> gère l’état du chargement ; <code>CoffeeModal</code> l’affiche. Branchez l’un sur l’autre avec <code>modalProps</code>.</p>
+
+      <section class="doc" id="react-installer">
+        <h2>Installer et importer</h2>
+        <div data-install></div>
+        <div data-code="importReact" data-name="App.jsx" data-lang="React"></div>
+        <div class="callout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><div><p><strong>Next.js (App Router)</strong> : la fenêtre utilise le navigateur. Placez <code>'use client'</code> en haut du fichier du composant qui l’affiche.</p></div></div>
+      </section>
+
+      <section class="doc" id="react-hook">
+        <h2>Le hook useCoffeeLoader</h2>
+        <div data-code="reactHook" data-name="BoutonTelechargement.jsx" data-lang="React"></div>
+        <h3>Ce que renvoie le hook</h3>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th scope="col">Nom</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+            <tr><td>phase</td><td><code>'idle'</code>, <code>'loading'</code>, <code>'success'</code>, <code>'error'</code> ou <code>'cancelled'</code>.</td></tr>
+            <tr><td>isOpen, isLoading, isSuccess, isError, isCancelled</td><td>Raccourcis booléens.</td></tr>
+            <tr><td>progress, indeterminate, error</td><td>Valeurs courantes (<code>progress</code> vaut <code>null</code> en mode indéterminé).</td></tr>
+            <tr><td>start(opts?)</td><td>Ouvre et démarre un chargement neuf. <code>opts</code> : <code>{ progress, message }</code>.</td></tr>
+            <tr><td>setProgress(n | null)</td><td>Progression 0–100, ou <code>null</code>. Ignoré hors chargement.</td></tr>
+            <tr><td>setMessage(texte)</td><td>Change le message affiché.</td></tr>
+            <tr><td>succeed(), fail(err?), cancel()</td><td>Fins du chargement (voir les guides).</td></tr>
+            <tr><td>close(), reset()</td><td>Ferme (avec <code>onClose</code>) ; ou revient à <code>idle</code> sans callback.</td></tr>
+            <tr><td>track(promesse, opts?)</td><td>Suit une promesse : succès ou erreur automatique.</td></tr>
+            <tr><td>modalProps</td><td>À étaler sur la fenêtre : <code>&lt;CoffeeModal {...loader.modalProps} /&gt;</code>.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Les actions sont stables d’un rendu à l’autre : vous pouvez les mettre dans les dépendances d’un <code>useEffect</code> sans boucle.</p>
+        <h3>Options du hook</h3>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th scope="col">Option</th><th scope="col">Défaut</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+            <tr><td>autoSuccess</td><td>false</td><td>100 % vaut succès sans appeler <code>succeed()</code>.</td></tr>
+            <tr><td>closeOnComplete</td><td>true</td><td>Ferme la fenêtre quand le café est prêt.</td></tr>
+            <tr><td>closeOnCancel</td><td>true</td><td>Ferme la fenêtre après une annulation.</td></tr>
+            <tr><td>cancellable</td><td>true</td><td>Affiche « Annuler » (et Échap annule) pendant le chargement.</td></tr>
+            <tr><td>onStart, onComplete</td><td>—</td><td>Au démarrage ; quand le café est prêt.</td></tr>
+            <tr><td>onError(err), onCancel</td><td>—</td><td>Après <code>fail(err)</code> ; après une annulation.</td></tr>
+            <tr><td>onClose, onRetry</td><td>—</td><td>À chaque fermeture ; <code>onRetry</code> affiche « Réessayer » sur erreur.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="doc" id="react-props">
+        <h2>CoffeeModal piloté par les props</h2>
+        <p>Vous préférez gérer l’état vous-même ? Pilotez la fenêtre directement :</p>
+        <div data-code="reactProps" data-name="Rapport.jsx" data-lang="React"></div>
+      </section>
+
+      <section class="doc" id="react-inline">
+        <h2>CoffeeLoader dans la page</h2>
+        <p>La même carte animée, sans fenêtre modale, à placer où vous voulez :</p>
+        <div data-code="reactInline" data-name="Panneau.jsx" data-lang="React"></div>
+        <p>Toutes les props sont dans la <a href="#/api/coffeemodal">référence</a>.</p>
+      </section>
+
+      <div class="help"><span>Cette page vous a aidé ? <a href="https://github.com/Middl-War-s/Litha_Coffee_Loading/issues" target="_blank" rel="noopener">Dites-le-nous</a>.</span><div class="pager"><a href="#/guides"><small>Précédent</small><b>← Guides</b></a><a href="#/api"><small>Suivant</small><b>Référence API →</b></a></div></div>
+    </article>
+    <nav class="toc" aria-label="Sur cette page">
+      <div class="toc-title">Sur cette page</div>
+      <a href="#/react/installer" data-sec="react-installer">Installer</a>
+      <a href="#/react/hook" data-sec="react-hook">useCoffeeLoader</a>
+      <a href="#/react/props" data-sec="react-props">CoffeeModal</a>
+      <a href="#/react/inline" data-sec="react-inline">CoffeeLoader</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ═════════════════════════ API ═════════════════════════ -->
+<section class="page" data-page="api" data-title="Référence API">
+  <div class="row">
+    <article class="content">
+      <nav class="crumbs" aria-label="Fil d’Ariane"><a href="#/accueil">Docs</a><span aria-hidden="true">/</span><span>Référence API</span></nav>
+      <div class="eyebrow">Référence</div>
+      <h1>Référence <span class="hl">API</span></h1>
+      <p class="lead">Toutes les options, méthodes et props du package <code>@middleware010/litha-coffee-loader</code> v1.0.0.</p>
+
+      <section class="doc" id="api-create">
+        <h2>createCoffeeLoader(options)</h2>
+        <p>Importé depuis <code>…/vanilla</code> (ou <code>LithaCoffeeLoader.createCoffeeLoader</code> avec la balise <code>&lt;script&gt;</code>). Renvoie une instance. Doit s’exécuter dans un navigateur.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th scope="col">Option</th><th scope="col">Défaut</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+            <tr><td>theme</td><td>'forest'</td><td><code>'forest'</code> (vert profond) ou <code>'cream'</code> (crème).</td></tr>
+            <tr><td>size</td><td>'md'</td><td><code>'sm'</code> (300 px), <code>'md'</code> (380 px) ou <code>'lg'</code> (480 px).</td></tr>
+            <tr><td>locale</td><td>'fr'</td><td>Langue des textes : <code>'fr'</code> ou <code>'en'</code>.</td></tr>
+            <tr><td>message</td><td>—</td><td>Texte affiché pendant le chargement.</td></tr>
+            <tr><td>logoSrc</td><td>—</td><td>URL du logo dessiné sur la machine.</td></tr>
+            <tr><td>duration</td><td>1800</td><td>Durée (ms) de l’état « café prêt » avant <code>onComplete</code>.</td></tr>
+            <tr><td>closeOnComplete</td><td>true</td><td>Ferme la fenêtre quand le café est prêt.</td></tr>
+            <tr><td>closeOnOverlayClick</td><td>false</td><td>Ferme en cliquant hors de la carte, une fois le chargement fini.</td></tr>
+            <tr><td>autoSuccess</td><td>false</td><td>100 % vaut succès sans appeler <code>succeed()</code>.</td></tr>
+            <tr><td>injectStyles</td><td>true</td><td>Ajoute la feuille de style dans <code>&lt;head&gt;</code>.</td></tr>
+            <tr><td>container</td><td>document.body</td><td>Élément où la fenêtre est montée.</td></tr>
+            <tr><td>onComplete</td><td>—</td><td>Le café est prêt (après <code>duration</code>).</td></tr>
+            <tr><td>onError(err)</td><td>—</td><td>Appelé par <code>fail(err)</code>, avec cette erreur.</td></tr>
+            <tr><td>onCancel</td><td>—</td><td>Affiche « Annuler » (et Échap annule) ; appelé à l’annulation.</td></tr>
+            <tr><td>onRetry</td><td>—</td><td>Affiche « Réessayer » en cas d’erreur.</td></tr>
+            <tr><td>onClose</td><td>—</td><td>À chaque fermeture (stop, Fermer, Échap, fin automatique).</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="doc" id="api-instance">
+        <h2>Méthodes de l’instance</h2>
+        <p>Chaque méthode renvoie l’instance : vous pouvez les enchaîner (<code>loader.start().setMessage('…')</code>).</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th scope="col">Méthode</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+            <tr><td>start(opts?)</td><td>Ouvre la fenêtre avec un verre vide. <code>opts</code> : <code>{ progress?: number | null, message?: string }</code>.</td></tr>
+            <tr><td>setProgress(n | null)</td><td>Progression 0–100 (valeurs ramenées dans cet intervalle), <code>null</code> ou <code>NaN</code> = indéterminé.</td></tr>
+            <tr><td>setMessage(texte)</td><td>Change le message ; <code>undefined</code> remet le texte par défaut.</td></tr>
+            <tr><td>succeed()</td><td>Succès : le verre se remplit → « café prêt » → <code>onComplete</code> → fermeture.</td></tr>
+            <tr><td>fail(err?)</td><td>Erreur : état d’erreur, puis <code>onError(err)</code>.</td></tr>
+            <tr><td>cancel()</td><td>Annulation : <code>onCancel</code>, puis fermeture.</td></tr>
+            <tr><td>stop()</td><td>Ferme immédiatement.</td></tr>
+            <tr><td>update(options)</td><td>Change n’importe quelle option à tout moment.</td></tr>
+            <tr><td>track(promesse, opts?)</td><td><code>start()</code>, puis <code>succeed()</code> ou <code>fail(err)</code> selon la promesse. Renvoie son résultat (ou relance son erreur).</td></tr>
+            <tr><td>destroy()</td><td>Démonte tout et retire le nœud du DOM. L’instance n’est plus utilisable.</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Propriétés (lecture seule)</h3>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th scope="col">Propriété</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+            <tr><td>isOpen</td><td>boolean</td><td>La fenêtre est-elle affichée.</td></tr>
+            <tr><td>status</td><td>string</td><td><code>'idle'</code>, <code>'loading'</code>, <code>'success'</code>, <code>'error'</code> ou <code>'cancelled'</code>.</td></tr>
+            <tr><td>progress</td><td>number | null</td><td>Progression courante, <code>null</code> si indéterminé.</td></tr>
+            <tr><td>error</td><td>unknown</td><td>Ce que <code>fail(err)</code> a reçu.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Autre export de <code>/vanilla</code> : <code>injectStyles(document?)</code> ajoute la feuille de style une seule fois par document.</p>
+      </section>
+
+      <section class="doc" id="api-coffeemodal">
+        <h2>&lt;CoffeeModal&gt; et &lt;CoffeeLoader&gt;</h2>
+        <p><code>CoffeeLoader</code> est la carte animée ; <code>CoffeeModal</code> l’entoure d’une fenêtre accessible. <code>CoffeeModal</code> accepte toutes les props de <code>CoffeeLoader</code> (sauf <code>active</code> et <code>titleId</code>), plus les siennes.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th scope="col">Prop</th><th scope="col">Défaut</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+            <tr><td>show</td><td>—</td><td><strong>CoffeeModal</strong> : affiche ou masque la fenêtre.</td></tr>
+            <tr><td>closeOnComplete</td><td>false</td><td><strong>CoffeeModal</strong> : appelle <code>onClose</code> après <code>onComplete</code>.</td></tr>
+            <tr><td>closeOnOverlayClick</td><td>false</td><td><strong>CoffeeModal</strong> : ferme au clic sur le fond, une fois le chargement fini.</td></tr>
+            <tr><td>overlayClassName</td><td>—</td><td><strong>CoffeeModal</strong> : classe en plus sur le fond.</td></tr>
+            <tr><td>progress</td><td>—</td><td>0–100, ou <code>null</code> / <code>undefined</code> = indéterminé.</td></tr>
+            <tr><td>status</td><td>'loading'</td><td><code>'loading'</code>, <code>'success'</code>, <code>'error'</code> ou <code>'cancelled'</code>.</td></tr>
+            <tr><td>autoSuccess</td><td>false</td><td>100 % vaut succès.</td></tr>
+            <tr><td>message, locale</td><td>—, 'fr'</td><td>Texte pendant le chargement ; langue.</td></tr>
+            <tr><td>theme, size</td><td>'forest', 'md'</td><td>Apparence de la carte.</td></tr>
+            <tr><td>duration</td><td>1800</td><td>Durée (ms) de « café prêt » avant <code>onComplete</code>.</td></tr>
+            <tr><td>logoSrc</td><td>—</td><td>URL du logo sur la machine.</td></tr>
+            <tr><td>paused</td><td>false</td><td>Fige les animations.</td></tr>
+            <tr><td>active</td><td>true</td><td><strong>CoffeeLoader</strong> : l’animation tourne-t-elle.</td></tr>
+            <tr><td>onComplete, onError</td><td>—</td><td>Café prêt ; erreur affichée.</td></tr>
+            <tr><td>onCancel, onRetry, onClose</td><td>—</td><td>Affichent respectivement les boutons Annuler, Réessayer et Fermer.</td></tr>
+            <tr><td>className</td><td>—</td><td>Classe en plus sur la carte.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Autres exports React : <code>CoffeeScene</code>, <code>CoffeeCup</code>, <code>Glass</code>, <code>CoffeeLiquid</code>, <code>Steam</code> (les couches du dessin), <code>loaderReducer</code> et <code>initialLoaderState</code> (la machine à états, partagée avec l’API JavaScript) et <code>MESSAGES</code> (les textes FR / EN).</p>
+      </section>
+
+      <section class="doc" id="api-css">
+        <h2>Variables CSS</h2>
+        <p>À surcharger sur <code>.lcl-card</code> (ou un élément parent). Les valeurs indiquées sont celles du thème <code>forest</code>.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th scope="col">Variable</th><th scope="col">Rôle</th><th scope="col">Valeur par défaut</th></tr></thead>
+          <tbody>
+            <tr><td>--lcl-bg</td><td>Fond de la carte</td><td>dégradé vert profond</td></tr>
+            <tr><td>--lcl-text</td><td>Texte principal</td><td><code>#f4ecdc</code></td></tr>
+            <tr><td>--lcl-muted</td><td>Texte secondaire</td><td><code>rgba(244, 236, 220, .68)</code></td></tr>
+            <tr><td>--lcl-crema</td><td>Accents, coche, barre de progression</td><td><code>#e8c48a</code></td></tr>
+            <tr><td>--lcl-coffee</td><td>Couleur du café</td><td><code>#6a3312</code></td></tr>
+            <tr><td>--lcl-track</td><td>Fond de la barre de progression</td><td><code>rgba(244, 236, 220, .14)</code></td></tr>
+            <tr><td>--lcl-border</td><td>Bordure de la carte</td><td><code>rgba(232, 196, 138, .22)</code></td></tr>
+            <tr><td>--lcl-btn-bg, --lcl-btn-hover</td><td>Boutons secondaires</td><td>blanc très transparent</td></tr>
+            <tr><td>--lcl-btn-primary-bg</td><td>Bouton principal (Réessayer)</td><td><code>#e8c48a</code></td></tr>
+            <tr><td>--lcl-btn-primary-text</td><td>Texte du bouton principal</td><td><code>#2a160a</code></td></tr>
+            <tr><td>--lcl-focus</td><td>Contour de focus</td><td><code>#f2c27a</code></td></tr>
+            <tr><td>--lcl-width</td><td>Largeur de la carte</td><td><code>380px</code></td></tr>
+            <tr><td>--lcl-scene-max-h</td><td>Hauteur max. de la machine</td><td><code>min(52vh, 420px)</code></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="doc" id="api-types">
+        <h2>Types TypeScript</h2>
+        <p>Le package est écrit en TypeScript et fournit ses types. Principaux types exportés : <code>LoaderStatus</code>, <code>LoaderPhase</code>, <code>LoaderTheme</code>, <code>LoaderSize</code>, <code>Locale</code>, <code>LoaderMessages</code>, <code>UseCoffeeLoaderOptions</code>, <code>CoffeeLoaderController</code>, <code>CoffeeModalProps</code>, <code>CoffeeLoaderProps</code> ; et depuis <code>/vanilla</code> : <code>CoffeeLoaderOptions</code>, <code>CoffeeLoaderInstance</code>, <code>StartOptions</code>.</p>
+      </section>
+
+      <div class="help"><span>Une option manque ? <a href="https://github.com/Middl-War-s/Litha_Coffee_Loading/issues" target="_blank" rel="noopener">Ouvrez un ticket</a>.</span><div class="pager"><a href="#/react"><small>Précédent</small><b>← Avec React</b></a><a href="#/demo"><small>Suivant</small><b>Démo →</b></a></div></div>
+    </article>
+    <nav class="toc" aria-label="Sur cette page">
+      <div class="toc-title">Sur cette page</div>
+      <a href="#/api/create" data-sec="api-create">createCoffeeLoader</a>
+      <a href="#/api/instance" data-sec="api-instance">Méthodes</a>
+      <a href="#/api/coffeemodal" data-sec="api-coffeemodal">Composants React</a>
+      <a href="#/api/css" data-sec="api-css">Variables CSS</a>
+      <a href="#/api/types" data-sec="api-types">Types</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ═════════════════════════ DÉMO ═════════════════════════ -->
+<section class="page" data-page="demo" data-title="Démo interactive">
+  <div class="wide">
+    <nav class="crumbs" aria-label="Fil d’Ariane"><a href="#/accueil">Docs</a><span aria-hidden="true">/</span><span>Démo interactive</span></nav>
+    <div class="eyebrow">Démo interactive</div>
+    <h1>Réglez. Lancez. <span class="hl">Regardez.</span></h1>
+    <p class="lead">Le vrai package, chargé depuis npm. Choisissez les options à gauche, puis lancez un scénario : le code correspondant s’écrit en dessous et chaque callback s’affiche dans le journal.</p>
+    <div class="cdn-status" data-cdn-status>Chargement du package…</div>
+
+    <div class="pg">
+      <form class="pg-panel" id="pgForm" onsubmit="return false">
+        <h3>Options</h3>
+        <fieldset class="field"><legend>Thème</legend><div class="seg">
+          <label><input type="radio" name="theme" value="forest" checked><span>forest</span></label>
+          <label><input type="radio" name="theme" value="cream"><span>cream</span></label>
+        </div></fieldset>
+        <fieldset class="field"><legend>Taille</legend><div class="seg">
+          <label><input type="radio" name="size" value="sm"><span>sm</span></label>
+          <label><input type="radio" name="size" value="md" checked><span>md</span></label>
+          <label><input type="radio" name="size" value="lg"><span>lg</span></label>
+        </div></fieldset>
+        <fieldset class="field"><legend>Langue</legend><div class="seg">
+          <label><input type="radio" name="locale" value="fr" checked><span>Français</span></label>
+          <label><input type="radio" name="locale" value="en"><span>English</span></label>
+        </div></fieldset>
+        <label class="field"><span>Message (facultatif)</span><input class="text-in" name="message" type="text" placeholder="Préparation de votre espresso…" maxlength="60"></label>
+        <label class="field"><span>Durée de « café prêt » (ms)</span><input class="text-in" name="duration" type="number" min="0" max="10000" step="100" value="1800"></label>
+        <label class="check"><input type="checkbox" name="cancellable" checked>Bouton Annuler (<code>onCancel</code>)</label>
+        <label class="check"><input type="checkbox" name="retry" checked>Bouton Réessayer (<code>onRetry</code>)</label>
+        <label class="check"><input type="checkbox" name="closeOnComplete" checked>Fermer quand le café est prêt</label>
+        <label class="check"><input type="checkbox" name="autoSuccess">100 % vaut succès (<code>autoSuccess</code>)</label>
+      </form>
+
+      <div>
+        <h3 style="margin-top:0">Scénarios</h3>
+        <div class="scen">
+          <button type="button" data-try="progress"><b>📈 Progression réelle</b><span>De 0 à 100 %, puis <code>succeed()</code>.</span></button>
+          <button type="button" data-try="stall"><b>⏸️ Progression qui stagne</b><span>Pause à 45 % : le filet s’affine.</span></button>
+          <button type="button" data-try="indeterminate"><b>♾️ Sans pourcentage</b><span><code>start()</code> sans progression.</span></button>
+          <button type="button" data-try="track"><b>🤝 Suivre une promesse</b><span><code>track()</code> sur une requête simulée.</span></button>
+          <button type="button" data-try="error"><b>⚠️ Erreur</b><span>Échec à 55 % : essayez « Réessayer ».</span></button>
+          <button type="button" data-try="cancel"><b>✋ Annulation</b><span>Long export : cliquez « Annuler » ou Échap.</span></button>
+        </div>
+        <div class="state" aria-live="polite">
+          <span class="chip">status: <b data-st="status">idle</b></span>
+          <span class="chip">progress: <b data-st="progress">null</b></span>
+          <span class="chip">isOpen: <b data-st="isOpen">false</b></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+          <h3 style="margin:0">Journal des callbacks</h3>
+          <button type="button" class="btn btn-line" style="height:32px;padding:0 12px;font-size:12.5px" id="logClear">Effacer</button>
+        </div>
+        <div class="log" id="log" role="log" aria-label="Journal des callbacks"><div class="log-empty">Lancez un scénario : les appels et callbacks apparaîtront ici.</div></div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:40px">Le code de ces réglages</h2>
+    <p class="meta">Mis à jour à chaque changement d’option. Copiez-le tel quel.</p>
+    <div data-code="playground" data-name="loader.js" data-lang="JavaScript"></div>
+  </div>
+</section>
+
+<!-- ═════════════════════════ EXEMPLE ═════════════════════════ -->
+<section class="page" data-page="exemple" data-title="Exemple d’application">
+  <div class="row">
+    <article class="content">
+      <nav class="crumbs" aria-label="Fil d’Ariane"><a href="#/accueil">Docs</a><span aria-hidden="true">/</span><span>Exemple d’application</span></nav>
+      <div class="eyebrow">Exemple complet</div>
+      <h1>Une vraie interface, <span class="hl">quatre usages.</span></h1>
+      <p class="lead">« Crema Cloud » est une petite application de démonstration qui utilise le package comme le ferait un vrai produit : envoi de fichiers, tableau de bord, synchronisation qui échoue, export annulable.</p>
+      <p><a class="btn btn-primary" href="exemple/index.html">Ouvrir l’exemple <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a></p>
+      <div class="callout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><div><p>Les « serveurs » de l’exemple sont simulés dans le navigateur, pour qu’il marche sans back-end. Le package, lui, est le vrai, chargé depuis npm. Code source : <code>apps/docs/exemple/</code>.</p></div></div>
+
+      <section class="doc" id="exemple-upload">
+        <h2>1. Envoyer des fichiers</h2>
+        <p>Vous choisissez de vrais fichiers sur votre ordinateur ; leur taille sert à calculer une progression réelle, octet par octet.</p>
+        <div data-code="exUpload" data-name="exemple/app.js" data-lang="JavaScript"></div>
+      </section>
+      <section class="doc" id="exemple-dashboard">
+        <h2>2. Charger le tableau de bord</h2>
+        <p>Une requête dont on ne connaît pas la durée : <code>track()</code> affiche la machine sans pourcentage, puis les chiffres apparaissent.</p>
+        <div data-code="exDashboard" data-name="exemple/app.js" data-lang="JavaScript"></div>
+      </section>
+      <section class="doc" id="exemple-sync">
+        <h2>3. Synchroniser (avec une erreur)</h2>
+        <p>La première tentative échoue toujours : l’état d’erreur apparaît avec « Réessayer », et la seconde tentative réussit.</p>
+        <div data-code="exSync" data-name="exemple/app.js" data-lang="JavaScript"></div>
+      </section>
+      <section class="doc" id="exemple-export">
+        <h2>4. Exporter un rapport (annulable)</h2>
+        <p>Un long export qui génère un vrai fichier CSV à télécharger. Cliquez sur « Annuler » ou appuyez sur Échap pour l’arrêter.</p>
+        <div data-code="exExport" data-name="exemple/app.js" data-lang="JavaScript"></div>
+      </section>
+
+      <section class="doc" id="exemple-local">
+        <h2>Lancer l’exemple chez vous</h2>
+        <p>Aucune installation : ouvrez <code>apps/docs/index.html</code> dans votre navigateur. Ou servez le dossier, par exemple :</p>
+        <div class="cmd" data-cmd-text="npx serve apps/docs"></div>
+      </section>
+    </article>
+    <nav class="toc" aria-label="Sur cette page">
+      <div class="toc-title">Sur cette page</div>
+      <a href="#/exemple/upload" data-sec="exemple-upload">Envoyer des fichiers</a>
+      <a href="#/exemple/dashboard" data-sec="exemple-dashboard">Tableau de bord</a>
+      <a href="#/exemple/sync" data-sec="exemple-sync">Synchroniser</a>
+      <a href="#/exemple/export" data-sec="exemple-export">Exporter</a>
+      <a href="#/exemple/local" data-sec="exemple-local">En local</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ═════════════════════════ FAQ ═════════════════════════ -->
+<section class="page" data-page="faq" data-title="FAQ">
+  <div class="content">
+    <nav class="crumbs" aria-label="Fil d’Ariane"><a href="#/accueil">Docs</a><span aria-hidden="true">/</span><span>FAQ</span></nav>
+    <div class="eyebrow">Ressources</div>
+    <h1>Questions <span class="hl">fréquentes</span></h1>
+    <div style="border-top:1px solid var(--border);margin-top:20px">
+      <details class="faq" open><summary>Le package fait-il les requêtes à ma place ?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-a">Non. Il affiche seulement l’état que vous lui donnez. Il n’envoie jamais de requête et n’annule jamais votre travail : c’est vous qui appelez <code>start()</code>, <code>setProgress()</code>, <code>succeed()</code>… et qui arrêtez votre travail dans <code>onCancel</code>.</div></details>
+      <details class="faq"><summary>Pourquoi le verre ne se remplit pas tout seul à 100 % ?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-a">Parce qu’arriver à 100 % ne veut pas dire que tout a réussi (le serveur peut encore répondre une erreur). Le café n’est « prêt » que quand vous appelez <code>succeed()</code>. Si 100 % suffit dans votre cas, activez <code>autoSuccess: true</code>.</div></details>
+      <details class="faq"><summary>Dois-je utiliser React ?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-a">Non. L’import <code>/vanilla</code> et la balise <code>&lt;script&gt;</code> contiennent déjà React : votre page appelle de simples fonctions JavaScript. Les composants React sont là en plus, pour les applications React.</div></details>
+      <details class="faq"><summary>Quel est le poids du package ?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-a">Le fichier autonome (<code>/vanilla</code> ou <code>&lt;script&gt;</code>) pèse environ 310 Ko non compressé, car il embarque React et Framer Motion. Dans une application React, importez plutôt les composants : ils réutilisent votre React et sont beaucoup plus légers.</div></details>
+      <details class="faq"><summary>Ça marche avec Next.js ?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-a">Oui. La fenêtre a besoin du navigateur : ajoutez <code>'use client'</code> en haut du composant qui l’affiche. <code>createCoffeeLoader()</code> doit, lui aussi, être appelé côté navigateur (par exemple dans un <code>useEffect</code>).</div></details>
+      <details class="faq"><summary>Mon site a une CSP stricte.<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-a">Passez <code>injectStyles: false</code> et chargez <code>styles.css</code> vous-même. Voir <a href="#/guides/personnaliser">Personnaliser</a>.</div></details>
+      <details class="faq"><summary>Puis-je avoir plusieurs loaders sur la même page ?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-a">Oui. Chaque <code>createCoffeeLoader()</code> est indépendant, et chaque dessin a ses propres identifiants SVG. En pratique, une seule fenêtre modale à la fois est plus claire pour vos utilisateurs.</div></details>
+      <details class="faq"><summary>Quelles langues sont disponibles ?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-a">Français (par défaut) et anglais, avec <code>locale</code>. Le texte pendant le chargement peut être remplacé par le vôtre avec <code>message</code>.</div></details>
+      <details class="faq"><summary>Sous quelle licence est-il publié ?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-a">Licence MIT : libre d’utilisation, y compris dans un projet commercial.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════ NOUVEAUTÉS ═════════════════════════ -->
+<section class="page" data-page="nouveautes" data-title="Nouveautés">
+  <div class="content">
+    <nav class="crumbs" aria-label="Fil d’Ariane"><a href="#/accueil">Docs</a><span aria-hidden="true">/</span><span>Nouveautés</span></nav>
+    <div class="eyebrow">Nouveautés</div>
+    <h1>Quoi de neuf dans <span class="hl">Litha Coffee Loader</span></h1>
+    <article class="release" style="margin-top:24px">
+      <div class="release-v"><b>v1.0.0</b><div>Dernière version</div></div>
+      <div style="flex:1;min-width:240px">
+        <h2 style="font-size:20px">Première version publique</h2>
+        <ul>
+          <li>API JavaScript sans framework : <code>createCoffeeLoader()</code>, avec <code>start</code>, <code>setProgress</code>, <code>succeed</code>, <code>fail</code>, <code>cancel</code>, <code>stop</code>, <code>track</code>.</li>
+          <li>Fichier autonome pour la balise <code>&lt;script&gt;</code> (<code>window.LithaCoffeeLoader</code>).</li>
+          <li>Composants React <code>CoffeeModal</code> et <code>CoffeeLoader</code>, et le hook <code>useCoffeeLoader</code>.</li>
+          <li>Progression réelle ou indéterminée, état d’erreur, annulation, réessai.</li>
+          <li>Thèmes <code>forest</code> et <code>cream</code>, tailles <code>sm</code> / <code>md</code> / <code>lg</code>, français et anglais.</li>
+          <li>Fenêtre accessible : focus piégé, Échap, lecteur d’écran, mouvement réduit.</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <span>© 2026 équipe Litha Coffee Loading · Nuit de l’Info · Licence MIT</span>
+  <nav aria-label="Liens de pied de page">
+    <a href="#/demarrer">Documentation</a>
+    <a href="https://www.npmjs.com/package/@middleware010/litha-coffee-loader" target="_blank" rel="noopener">npm ↗</a>
+    <a href="https://github.com/Middl-War-s/Litha_Coffee_Loading" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</footer>
+</body>
+</html>
